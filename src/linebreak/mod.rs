@@ -11,7 +11,11 @@
 
 pub mod dictionary;
 
-use crate::data::line_break::{lb, is_east_asian_wide, Lb};
+use crate::data::line_break::{is_east_asian_wide, lb, Lb};
+use crate::data::properties::{
+    is_complex_context_mark, is_final_quote, is_halfwidth, is_initial_quote,
+    is_unassigned_pictographic,
+};
 
 /// Whether a break is mandatory, optional (allowed), or prohibited.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -266,7 +270,7 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
         //        CP | EX | IS | SY | ZW | eot)
         // If the char after is QU with Pf property, and the char after *that*
         // is one of the listed classes (or eot), don't break before the QU.
-        if ea == Lb::QU && is_qu_pf(cps[i + 1]) {
+        if ea == Lb::QU && is_final_quote(cps[i + 1]) {
             if is_followed_by_lb15b_context(&classes, i + 1, n) {
                 breaks[byte_pos] = BreakAction::Prohibited;
 
@@ -295,24 +299,24 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
 
         // LB19: Context-sensitive quotation mark rules (Unicode 17.0).
         // 19.01: x QUmPi  (don't break before QU that is NOT Pi)
-        if ea == Lb::QU && !is_qu_pi(cps[i + 1]) {
+        if ea == Lb::QU && !is_initial_quote(cps[i + 1]) {
             breaks[byte_pos] = BreakAction::Prohibited;
             continue;
         }
         // 19.02: QUmPf x  (don't break after QU that is NOT Pf)
-        if eb == Lb::QU && !is_qu_pf(cps[find_base_index(&classes, i)]) {
+        if eb == Lb::QU && !is_final_quote(cps[find_base_index(&classes, i)]) {
             breaks[byte_pos] = BreakAction::Prohibited;
             continue;
         }
         // 19.1: [^EastAsian] x QU
-        if ea == Lb::QU && !is_east_asian_wide(cps[find_base_index(&classes, i)]) {
+        if ea == Lb::QU && !is_east_asian(cps[find_base_index(&classes, i)]) {
             breaks[byte_pos] = BreakAction::Prohibited;
             continue;
         }
         // 19.11: x QU ([^EastAsian] | eot)
         if ea == Lb::QU {
             let qu_followed_by_ea = if i + 2 < n {
-                is_east_asian_wide(cps[i + 2])
+                is_east_asian(cps[i + 2])
             } else {
                 false // eot counts as [^EastAsian]
             };
@@ -322,7 +326,7 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
             }
         }
         // 19.12: QU x [^EastAsian]
-        if eb == Lb::QU && !is_east_asian_wide(cps[i + 1]) {
+        if eb == Lb::QU && !is_east_asian(cps[i + 1]) {
             breaks[byte_pos] = BreakAction::Prohibited;
             continue;
         }
@@ -330,7 +334,7 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
         if eb == Lb::QU {
             let qu_base_idx = find_base_index(&classes, i);
             let preceded_by_ea = if qu_base_idx > 0 {
-                is_east_asian_wide(cps[qu_base_idx - 1])
+                is_east_asian(cps[qu_base_idx - 1])
             } else {
                 false // sot counts as [^EastAsian]
             };
@@ -550,14 +554,14 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
         // LB30: (AL|HL|NU) x OP (where OP does not have EAW F/W/H)
         //       CP x (AL|HL|NU) (where CP does not have EAW F/W/H)
         if (eb == Lb::AL || eb == Lb::HL || eb == Lb::NU) && ea == Lb::OP {
-            if !is_east_asian_wide(cps[i + 1]) {
+            if !is_east_asian(cps[i + 1]) {
                 breaks[byte_pos] = BreakAction::Prohibited;
 
                 continue;
             }
         }
         if eb == Lb::CP && (ea == Lb::AL || ea == Lb::HL || ea == Lb::NU) {
-            if !is_east_asian_wide(cps[i]) {
+            if !is_east_asian(cps[i]) {
                 breaks[byte_pos] = BreakAction::Prohibited;
 
                 continue;
@@ -597,7 +601,7 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
         // Lb=XX (resolved to AL).
         if ea == Lb::EM {
             let cp_b = cps[find_base_index(&classes, i)];
-            if is_extended_pictographic(cp_b) && is_cn(cp_b) {
+            if is_unassigned_pictographic(cp_b) {
                 breaks[byte_pos] = BreakAction::Prohibited;
                 continue;
             }
@@ -731,7 +735,7 @@ fn resolve_lb1(cp: u32) -> Lb {
         }
         Lb::SA => {
             // SA with General_Category Mn or Mc -> CM, otherwise -> AL.
-            if is_gc_mn_or_mc(cp) {
+            if is_complex_context_mark(cp) {
                 Lb::CM
             } else {
                 Lb::AL
@@ -741,57 +745,9 @@ fn resolve_lb1(cp: u32) -> Lb {
     }
 }
 
-/// Check if a code point has General_Category Mn (Nonspacing_Mark) or
-/// Mc (Spacing_Mark). Used for SA -> CM resolution in LB1.
-fn is_gc_mn_or_mc(cp: u32) -> bool {
-    // Use the Unicode General_Category. For now, check via the UnicodeData
-    // ranges. We can use a simplified check based on known SA ranges.
-    // SA characters are mainly Thai (0E00-0E7F), Lao (0E80-0EFF),
-    // Myanmar (1000-109F), Khmer (1780-17FF), Tai Tham (1A20-1AAF),
-    // and a few others. Within these, Mn/Mc marks are:
-    // Thai: 0E31, 0E34-0E3A, 0E47-0E4E (Mn), 0E33 (Mc? actually Lo+Mn combo)
-    // Lao: 0EB1, 0EB4-0EB9, 0EBB-0EBC, 0EC8-0ECD (Mn), 0EB3 (Mc)
-    // Myanmar: 102B-102C (Mc), 102D-1030 (Mn), 1031 (Mc), 1032-1037 (Mn),
-    //          1038 (Mc), 1039-103A (Mn), 103B-103C (Mc), 103D-103E (Mn),
-    //          1056-1057 (Mc), 1058-1059 (Mn), 105E-1060 (Mn), 1062 (Mc),
-    //          1067-1068 (Mc), 1071-1074 (Mn), 1082 (Mn), 1083-1084 (Mc),
-    //          1085-1086 (Mn), 1087-108C (Mc), 108D (Mn), 108F (Mc),
-    //          109A-109C (Mc), 109D (Mn), A9E5 (Mn)
-    // Khmer: 17B4-17B5 (Mn), 17B6 (Mc), 17B7-17BD (Mn), 17BE-17C5 (Mc),
-    //        17C6 (Mn), 17C7-17C8 (Mc), 17C9-17D3 (Mn), 17DD (Mn)
-    // Tai Tham: 1A55 (Mc), 1A56 (Mn), 1A57 (Mc), 1A58-1A5E (Mn),
-    //           1A62 (Mn), 1A65-1A6C (Mn), 1A6D-1A72 (Mc), 1A73-1A7C (Mn),
-    //           1A7F (Mn)
-    // We'll check the common SA ranges directly.
-    matches!(cp,
-        // Thai Mn
-        0x0E31 | 0x0E34..=0x0E3A | 0x0E47..=0x0E4E |
-        // Thai Mc
-        0x0E33 |
-        // Lao Mn
-        0x0EB1 | 0x0EB4..=0x0EBC | 0x0EC8..=0x0ECD |
-        // Lao Mc
-        0x0EB3 |
-        // Myanmar Mn
-        0x102D..=0x1030 | 0x1032..=0x1037 | 0x1039..=0x103A |
-        0x103D..=0x103E | 0x1058..=0x1059 | 0x105E..=0x1060 |
-        0x1071..=0x1074 | 0x1082 | 0x1085..=0x1086 | 0x108D | 0x109D |
-        0xA9E5 |
-        // Myanmar Mc
-        0x102B..=0x102C | 0x1031 | 0x1038 | 0x103B..=0x103C |
-        0x1056..=0x1057 | 0x1062 | 0x1067..=0x1068 | 0x1083..=0x1084 |
-        0x1087..=0x108C | 0x108F | 0x109A..=0x109C |
-        // Khmer Mn
-        0x17B4..=0x17B5 | 0x17B7..=0x17BD | 0x17C6 | 0x17C9..=0x17D3 |
-        0x17DD |
-        // Khmer Mc
-        0x17B6 | 0x17BE..=0x17C5 | 0x17C7..=0x17C8 |
-        // Tai Tham Mn
-        0x1A56 | 0x1A58..=0x1A5E | 0x1A62 | 0x1A65..=0x1A6C |
-        0x1A73..=0x1A7C | 0x1A7F |
-        // Tai Tham Mc
-        0x1A55 | 0x1A57 | 0x1A6D..=0x1A72
-    )
+/// East_Asian_Width F, W or H, which LB19a and LB30 treat alike.
+fn is_east_asian(cp: u32) -> bool {
+    is_east_asian_wide(cp) || is_halfwidth(cp)
 }
 
 /// Check if a code point is an "aksara base" for LB28a beyond AK/AS.
@@ -871,44 +827,6 @@ fn is_after_b2_sp(effective: &[Lb], classes: &[Lb], i: usize) -> bool {
     }
 }
 
-/// Check if code point is a Unicode General_Category=Pi (Initial_Punctuation)
-/// quotation mark. Used for QU sub-classification (QU_Pi).
-fn is_qu_pi(cp: u32) -> bool {
-    matches!(
-        cp,
-        0x00AB  // LEFT-POINTING DOUBLE ANGLE QUOTATION MARK
-        | 0x2018 // LEFT SINGLE QUOTATION MARK
-        | 0x201B // SINGLE HIGH-REVERSED-9 QUOTATION MARK
-        | 0x201C // LEFT DOUBLE QUOTATION MARK
-        | 0x201F // DOUBLE HIGH-REVERSED-9 QUOTATION MARK
-        | 0x2039 // SINGLE LEFT-POINTING ANGLE QUOTATION MARK
-        | 0x2E02 // LEFT SUBSTITUTION BRACKET
-        | 0x2E04 // LEFT DOTTED SUBSTITUTION BRACKET
-        | 0x2E09 // LEFT TRANSPOSITION BRACKET
-        | 0x2E0C // LEFT RAISED OMISSION BRACKET
-        | 0x2E1C // LEFT LOW PARAPHRASE BRACKET
-        | 0x2E20 // LEFT VERTICAL BAR WITH QUILL
-    )
-}
-
-/// Check if code point is a Unicode General_Category=Pf (Final_Punctuation)
-/// quotation mark. Used for QU sub-classification (QU_Pf).
-fn is_qu_pf(cp: u32) -> bool {
-    matches!(
-        cp,
-        0x00BB  // RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK
-        | 0x2019 // RIGHT SINGLE QUOTATION MARK
-        | 0x201D // RIGHT DOUBLE QUOTATION MARK
-        | 0x203A // SINGLE RIGHT-POINTING ANGLE QUOTATION MARK
-        | 0x2E03 // RIGHT SUBSTITUTION BRACKET
-        | 0x2E05 // RIGHT DOTTED SUBSTITUTION BRACKET
-        | 0x2E0A // RIGHT TRANSPOSITION BRACKET
-        | 0x2E0D // RIGHT RAISED OMISSION BRACKET
-        | 0x2E1D // RIGHT LOW PARAPHRASE BRACKET
-        | 0x2E21 // RIGHT VERTICAL BAR WITH QUILL
-    )
-}
-
 /// LB15a: Check if position i is effectively after QU_Pi SP* preceded by
 /// appropriate context (sot or BK/CR/LF/NL/OP/QU/GL/SP/ZW).
 fn is_after_qu_pi_sp(
@@ -926,7 +844,7 @@ fn is_after_qu_pi_sp(
             // When CM absorbed into QU, cps[j] is the CM code point.
             // Use find_base_index to get the actual QU character.
             let base_idx = find_base_index(&classes, j);
-            if is_qu_pi(cps[base_idx]) {
+            if is_initial_quote(cps[base_idx]) {
                 // Found QU_Pi. Check context before it.
                 if base_idx == 0 {
                     return true; // sot
@@ -1105,121 +1023,6 @@ fn is_in_numeric_sequence(effective: &[Lb], i: usize) -> bool {
         }
         j -= 1;
     }
-}
-
-/// Check if a code point has General_Category=Cn (unassigned).
-/// Used for LB30b second clause: [Extended_Pictographic && Cn] x EM.
-/// Based on LineBreak.txt entries marked `# Cn` for Unicode 17.0,
-/// intersected with Extended_Pictographic ranges.
-fn is_cn(cp: u32) -> bool {
-    matches!(cp,
-        // Unassigned in Mahjong/Domino/Playing Cards block (1F000-1F0FF)
-        0x1F02C..=0x1F02F |
-        0x1F094..=0x1F09F |
-        0x1F0AF..=0x1F0B0 |
-        0x1F0C0 |
-        0x1F0D0 |
-        0x1F0F6..=0x1F0FF |
-        // Unassigned in Enclosed Ideographic Supplement / Misc Symbols (1F100-1F2FF)
-        0x1F1AE..=0x1F1E5 |
-        0x1F203..=0x1F20F |
-        0x1F23C..=0x1F23F |
-        0x1F249..=0x1F24F |
-        0x1F252..=0x1F25F |
-        0x1F266..=0x1F2FF |
-        // Unassigned in Transport & Map Symbols (1F680-1F6FF)
-        0x1F6D9..=0x1F6DB |
-        0x1F6ED..=0x1F6EF |
-        0x1F6FD..=0x1F6FF |
-        // Unassigned in Geometric Shapes Extended (1F780-1F7FF)
-        0x1F7DA..=0x1F7DF |
-        0x1F7EC..=0x1F7EF |
-        0x1F7F1..=0x1F7FF |
-        // Unassigned in Supplemental Arrows-C (1F800-1F8FF)
-        0x1F80C..=0x1F80F |
-        0x1F848..=0x1F84F |
-        0x1F85A..=0x1F85F |
-        0x1F888..=0x1F88F |
-        0x1F8AE..=0x1F8FF |
-        // Unassigned in Supplemental Symbols (1F900-1F9FF) -- none currently
-        // Unassigned in Symbols and Pictographs Extended-A (1FA00-1FA6F)
-        0x1FA58..=0x1FA5F |
-        0x1FA6E..=0x1FA6F |
-        // Unassigned in Symbols Extended-A (1FA70-1FAFF)
-        0x1FA7D..=0x1FA7F |
-        0x1FA8B..=0x1FA8D |
-        0x1FAC7 |
-        0x1FAC9..=0x1FACC |
-        0x1FADD..=0x1FADE |
-        0x1FAEB..=0x1FAEE |
-        0x1FAF9..=0x1FAFF |
-        // Large unassigned Extended_Pictographic block (1FC00-1FFFD)
-        0x1FC00..=0x1FFFD
-    )
-}
-
-/// Check if a code point is Extended_Pictographic.
-fn is_extended_pictographic(cp: u32) -> bool {
-    // Simplified check for common Extended_Pictographic ranges.
-    // This covers the main emoji ranges that are assigned ID but have
-    // the Extended_Pictographic property.
-    matches!(cp,
-        0x00A9 | 0x00AE |
-        0x203C | 0x2049 |
-        0x2122 | 0x2139 |
-        0x2194..=0x2199 |
-        0x21A9..=0x21AA |
-        0x231A..=0x231B |
-        0x2328 |
-        0x23CF |
-        0x23E9..=0x23F3 |
-        0x23F8..=0x23FA |
-        0x24C2 |
-        0x25AA..=0x25AB |
-        0x25B6 | 0x25C0 |
-        0x25FB..=0x25FE |
-        0x2600..=0x2604 |
-        0x260E | 0x2611 | 0x2614..=0x2615 |
-        0x2618 | 0x261D | 0x2620 |
-        0x2622..=0x2623 | 0x2626 | 0x262A | 0x262E..=0x262F |
-        0x2638..=0x263A | 0x2640 | 0x2642 |
-        0x2648..=0x2653 |
-        0x265F..=0x2660 | 0x2663 | 0x2665..=0x2666 | 0x2668 |
-        0x267B | 0x267E..=0x267F |
-        0x2692..=0x2697 | 0x2699 | 0x269B..=0x269C |
-        0x26A0..=0x26A1 | 0x26A7 |
-        0x26AA..=0x26AB |
-        0x26B0..=0x26B1 |
-        0x26BD..=0x26BE |
-        0x26C4..=0x26C5 | 0x26C8 |
-        0x26CE..=0x26CF | 0x26D1 | 0x26D3..=0x26D4 |
-        0x26E9..=0x26EA |
-        0x26F0..=0x26F5 | 0x26F7..=0x26FA | 0x26FD |
-        0x2702 | 0x2705 | 0x2708..=0x270D | 0x270F |
-        0x2712 | 0x2714 | 0x2716 | 0x271D | 0x2721 |
-        0x2728 |
-        0x2733..=0x2734 | 0x2744 | 0x2747 | 0x274C | 0x274E |
-        0x2753..=0x2755 | 0x2757 |
-        0x2763..=0x2764 |
-        0x2795..=0x2797 | 0x27A1 | 0x27B0 | 0x27BF |
-        0x2934..=0x2935 |
-        0x2B05..=0x2B07 | 0x2B1B..=0x2B1C | 0x2B50 | 0x2B55 |
-        0x3030 | 0x303D | 0x3297 | 0x3299 |
-        0x1F000..=0x1F0FF |
-        0x1F10D..=0x1F10F |
-        0x1F12F |
-        0x1F170..=0x1F171 | 0x1F17E..=0x1F17F |
-        0x1F18E |
-        0x1F191..=0x1F19A |
-        0x1F1AD |
-        0x1F1E6..=0x1F1FF |
-        0x1F201..=0x1F202 | 0x1F21A | 0x1F22F |
-        0x1F232..=0x1F23A | 0x1F250..=0x1F251 |
-        0x1F300..=0x1F9FF |
-        0x1FA00..=0x1FA6F |
-        0x1FA70..=0x1FAFF |
-        0x1FC00..=0x1FFFD
-    )
 }
 
 

@@ -13,6 +13,8 @@ Usage:
 import os
 from collections import defaultdict
 
+from ucd import ucd_version
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 UCD_DIR = os.path.join(SCRIPT_DIR, "..", "data", "ucd")
 OUT_PATH = os.path.join(SCRIPT_DIR, "..", "..", "src", "data", "line_break.rs")
@@ -100,7 +102,7 @@ def generate_rust(class_ranges, wide_cps):
     lines = []
     lines.append("//! Auto-generated Line_Break property tables.")
     lines.append("//! Do not edit manually.")
-    lines.append("//! Generated from LineBreak.txt and EastAsianWidth.txt (Unicode 17.0).")
+    lines.append(f"//! Generated from LineBreak.txt and EastAsianWidth.txt (Unicode {ucd_version()}).")
     lines.append("")
     lines.append("/// Line_Break property values (UAX #14).")
     lines.append("#[derive(Debug, Clone, Copy, PartialEq, Eq)]")
@@ -156,6 +158,7 @@ def generate_rust(class_ranges, wide_cps):
     lines.append("        || (0xF900..=0xFAFF).contains(&cp)")
     lines.append("        || (0x20000..=0x2FFFD).contains(&cp)")
     lines.append("        || (0x30000..=0x3FFFD).contains(&cp)")
+    # The file header also lists U+1F800..U+1F8FF, but LineBreakTest.txt expects AL there.
     lines.append("        || (0x1F000..=0x1F7FF).contains(&cp)")
     lines.append("        || (0x1F900..=0x1FAFF).contains(&cp)")
     lines.append("        || (0x1FC00..=0x1FFFD).contains(&cp)")

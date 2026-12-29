@@ -1,821 +1,1158 @@
-//! Word_Break property (UAX #29 Section 4).
+//! Auto-generated Word_Break property table.
+//! Do not edit manually.
+//! Generated from WordBreakProperty.txt (Unicode 17.0.0).
 //!
-//! Minimal inline classification for default word boundaries.
-//! Full table from WordBreakProperty.txt can be used for full conformance.
+//! Run: python _development/scripts/generate_property_tables.py
 
-/// Word_Break property value (UAX #29 Table 2).
+/// Word_Break property value (UAX #29).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Wb {
-    /// Carriage return U+000D
+    /// Carriage return
     Cr,
-    /// Line feed U+000A
+    /// Line feed
     Lf,
-    /// Newline (VT, FF, NEL, LS, PS)
+    /// Other mandatory line ends
     Newline,
-    /// Do not break before (combining marks, ZWNJ)
+    /// Combining marks and other characters that attach to the one before
     Extend,
-    /// Do not break before (format chars except CR/LF/ZWNJ/ZWJ)
+    /// Invisible formatting characters
     Format,
-    /// Zero-width joiner U+200D
+    /// Zero-width joiner
     Zwj,
-    /// Alphabetic letter (used in words)
+    /// Letters that form words
     ALetter,
-    /// Hebrew letter
+    /// Hebrew letters
     HebrewLetter,
-    /// Numeric
+    /// Digits
     Numeric,
-    /// Katakana (no break between Katakana)
+    /// Katakana, which joins into runs
     Katakana,
-    /// Single quote U+0027 (APOSTROPHE)
+    /// Apostrophe
     SingleQuote,
-    /// Double quote U+0022
+    /// Quotation mark
     DoubleQuote,
-    /// MidLetter (e.g. U+00B7 in "we're")
+    /// Joins letters on both sides
     MidLetter,
-    /// MidNumLet (e.g. U+003A in "a:b")
+    /// Joins letters or digits on both sides
     MidNumLet,
-    /// MidNum (e.g. comma in numbers)
+    /// Joins digits on both sides
     MidNum,
-    /// ExtendNumLet (e.g. U+005F LOW LINE, connects identifier parts)
+    /// Connectors such as the underscore
     ExtendNumLet,
-    /// Word-segmenting space (space, tab, etc.)
+    /// Spaces that stay together
     WSegSpace,
-    /// Regional_Indicator (U+1F1E6..U+1F1FF, flag emoji)
+    /// Flag letters
     RegionalIndicator,
-    /// Any other
+    /// Any other character
     Other,
 }
 
-/// Returns Word_Break for the given code point (UAX #29).
+/// 1100 ranges, sorted for binary search.
+const RANGES: &[(u32, u32, Wb)] = &[
+    (0x000A, 0x000A, Wb::Lf),
+    (0x000B, 0x000C, Wb::Newline),
+    (0x000D, 0x000D, Wb::Cr),
+    (0x0020, 0x0020, Wb::WSegSpace),
+    (0x0022, 0x0022, Wb::DoubleQuote),
+    (0x0027, 0x0027, Wb::SingleQuote),
+    (0x002C, 0x002C, Wb::MidNum),
+    (0x002E, 0x002E, Wb::MidNumLet),
+    (0x0030, 0x0039, Wb::Numeric),
+    (0x003A, 0x003A, Wb::MidLetter),
+    (0x003B, 0x003B, Wb::MidNum),
+    (0x0041, 0x005A, Wb::ALetter),
+    (0x005F, 0x005F, Wb::ExtendNumLet),
+    (0x0061, 0x007A, Wb::ALetter),
+    (0x0085, 0x0085, Wb::Newline),
+    (0x00AA, 0x00AA, Wb::ALetter),
+    (0x00AD, 0x00AD, Wb::Format),
+    (0x00B5, 0x00B5, Wb::ALetter),
+    (0x00B7, 0x00B7, Wb::MidLetter),
+    (0x00B8, 0x00B8, Wb::ALetter),
+    (0x00BA, 0x00BA, Wb::ALetter),
+    (0x00C0, 0x00D6, Wb::ALetter),
+    (0x00D8, 0x00F6, Wb::ALetter),
+    (0x00F8, 0x02D7, Wb::ALetter),
+    (0x02DE, 0x02FF, Wb::ALetter),
+    (0x0300, 0x036F, Wb::Extend),
+    (0x0370, 0x0374, Wb::ALetter),
+    (0x0376, 0x0377, Wb::ALetter),
+    (0x037A, 0x037D, Wb::ALetter),
+    (0x037E, 0x037E, Wb::MidNum),
+    (0x037F, 0x037F, Wb::ALetter),
+    (0x0386, 0x0386, Wb::ALetter),
+    (0x0387, 0x0387, Wb::MidLetter),
+    (0x0388, 0x038A, Wb::ALetter),
+    (0x038C, 0x038C, Wb::ALetter),
+    (0x038E, 0x03A1, Wb::ALetter),
+    (0x03A3, 0x03F5, Wb::ALetter),
+    (0x03F7, 0x0481, Wb::ALetter),
+    (0x0483, 0x0489, Wb::Extend),
+    (0x048A, 0x052F, Wb::ALetter),
+    (0x0531, 0x0556, Wb::ALetter),
+    (0x0559, 0x055C, Wb::ALetter),
+    (0x055E, 0x055E, Wb::ALetter),
+    (0x055F, 0x055F, Wb::MidLetter),
+    (0x0560, 0x0588, Wb::ALetter),
+    (0x0589, 0x0589, Wb::MidNum),
+    (0x058A, 0x058A, Wb::ALetter),
+    (0x0591, 0x05BD, Wb::Extend),
+    (0x05BF, 0x05BF, Wb::Extend),
+    (0x05C1, 0x05C2, Wb::Extend),
+    (0x05C4, 0x05C5, Wb::Extend),
+    (0x05C7, 0x05C7, Wb::Extend),
+    (0x05D0, 0x05EA, Wb::HebrewLetter),
+    (0x05EF, 0x05F2, Wb::HebrewLetter),
+    (0x05F3, 0x05F3, Wb::ALetter),
+    (0x05F4, 0x05F4, Wb::MidLetter),
+    (0x0600, 0x0605, Wb::Numeric),
+    (0x060C, 0x060D, Wb::MidNum),
+    (0x0610, 0x061A, Wb::Extend),
+    (0x061C, 0x061C, Wb::Format),
+    (0x0620, 0x064A, Wb::ALetter),
+    (0x064B, 0x065F, Wb::Extend),
+    (0x0660, 0x0669, Wb::Numeric),
+    (0x066B, 0x066B, Wb::Numeric),
+    (0x066C, 0x066C, Wb::MidNum),
+    (0x066E, 0x066F, Wb::ALetter),
+    (0x0670, 0x0670, Wb::Extend),
+    (0x0671, 0x06D3, Wb::ALetter),
+    (0x06D5, 0x06D5, Wb::ALetter),
+    (0x06D6, 0x06DC, Wb::Extend),
+    (0x06DD, 0x06DD, Wb::Numeric),
+    (0x06DF, 0x06E4, Wb::Extend),
+    (0x06E5, 0x06E6, Wb::ALetter),
+    (0x06E7, 0x06E8, Wb::Extend),
+    (0x06EA, 0x06ED, Wb::Extend),
+    (0x06EE, 0x06EF, Wb::ALetter),
+    (0x06F0, 0x06F9, Wb::Numeric),
+    (0x06FA, 0x06FC, Wb::ALetter),
+    (0x06FF, 0x06FF, Wb::ALetter),
+    (0x070F, 0x0710, Wb::ALetter),
+    (0x0711, 0x0711, Wb::Extend),
+    (0x0712, 0x072F, Wb::ALetter),
+    (0x0730, 0x074A, Wb::Extend),
+    (0x074D, 0x07A5, Wb::ALetter),
+    (0x07A6, 0x07B0, Wb::Extend),
+    (0x07B1, 0x07B1, Wb::ALetter),
+    (0x07C0, 0x07C9, Wb::Numeric),
+    (0x07CA, 0x07EA, Wb::ALetter),
+    (0x07EB, 0x07F3, Wb::Extend),
+    (0x07F4, 0x07F5, Wb::ALetter),
+    (0x07F8, 0x07F8, Wb::MidNum),
+    (0x07FA, 0x07FA, Wb::ALetter),
+    (0x07FD, 0x07FD, Wb::Extend),
+    (0x0800, 0x0815, Wb::ALetter),
+    (0x0816, 0x0819, Wb::Extend),
+    (0x081A, 0x081A, Wb::ALetter),
+    (0x081B, 0x0823, Wb::Extend),
+    (0x0824, 0x0824, Wb::ALetter),
+    (0x0825, 0x0827, Wb::Extend),
+    (0x0828, 0x0828, Wb::ALetter),
+    (0x0829, 0x082D, Wb::Extend),
+    (0x0840, 0x0858, Wb::ALetter),
+    (0x0859, 0x085B, Wb::Extend),
+    (0x0860, 0x086A, Wb::ALetter),
+    (0x0870, 0x0887, Wb::ALetter),
+    (0x0889, 0x088F, Wb::ALetter),
+    (0x0890, 0x0891, Wb::Numeric),
+    (0x0897, 0x089F, Wb::Extend),
+    (0x08A0, 0x08C9, Wb::ALetter),
+    (0x08CA, 0x08E1, Wb::Extend),
+    (0x08E2, 0x08E2, Wb::Numeric),
+    (0x08E3, 0x0903, Wb::Extend),
+    (0x0904, 0x0939, Wb::ALetter),
+    (0x093A, 0x093C, Wb::Extend),
+    (0x093D, 0x093D, Wb::ALetter),
+    (0x093E, 0x094F, Wb::Extend),
+    (0x0950, 0x0950, Wb::ALetter),
+    (0x0951, 0x0957, Wb::Extend),
+    (0x0958, 0x0961, Wb::ALetter),
+    (0x0962, 0x0963, Wb::Extend),
+    (0x0966, 0x096F, Wb::Numeric),
+    (0x0971, 0x0980, Wb::ALetter),
+    (0x0981, 0x0983, Wb::Extend),
+    (0x0985, 0x098C, Wb::ALetter),
+    (0x098F, 0x0990, Wb::ALetter),
+    (0x0993, 0x09A8, Wb::ALetter),
+    (0x09AA, 0x09B0, Wb::ALetter),
+    (0x09B2, 0x09B2, Wb::ALetter),
+    (0x09B6, 0x09B9, Wb::ALetter),
+    (0x09BC, 0x09BC, Wb::Extend),
+    (0x09BD, 0x09BD, Wb::ALetter),
+    (0x09BE, 0x09C4, Wb::Extend),
+    (0x09C7, 0x09C8, Wb::Extend),
+    (0x09CB, 0x09CD, Wb::Extend),
+    (0x09CE, 0x09CE, Wb::ALetter),
+    (0x09D7, 0x09D7, Wb::Extend),
+    (0x09DC, 0x09DD, Wb::ALetter),
+    (0x09DF, 0x09E1, Wb::ALetter),
+    (0x09E2, 0x09E3, Wb::Extend),
+    (0x09E6, 0x09EF, Wb::Numeric),
+    (0x09F0, 0x09F1, Wb::ALetter),
+    (0x09FC, 0x09FC, Wb::ALetter),
+    (0x09FE, 0x09FE, Wb::Extend),
+    (0x0A01, 0x0A03, Wb::Extend),
+    (0x0A05, 0x0A0A, Wb::ALetter),
+    (0x0A0F, 0x0A10, Wb::ALetter),
+    (0x0A13, 0x0A28, Wb::ALetter),
+    (0x0A2A, 0x0A30, Wb::ALetter),
+    (0x0A32, 0x0A33, Wb::ALetter),
+    (0x0A35, 0x0A36, Wb::ALetter),
+    (0x0A38, 0x0A39, Wb::ALetter),
+    (0x0A3C, 0x0A3C, Wb::Extend),
+    (0x0A3E, 0x0A42, Wb::Extend),
+    (0x0A47, 0x0A48, Wb::Extend),
+    (0x0A4B, 0x0A4D, Wb::Extend),
+    (0x0A51, 0x0A51, Wb::Extend),
+    (0x0A59, 0x0A5C, Wb::ALetter),
+    (0x0A5E, 0x0A5E, Wb::ALetter),
+    (0x0A66, 0x0A6F, Wb::Numeric),
+    (0x0A70, 0x0A71, Wb::Extend),
+    (0x0A72, 0x0A74, Wb::ALetter),
+    (0x0A75, 0x0A75, Wb::Extend),
+    (0x0A81, 0x0A83, Wb::Extend),
+    (0x0A85, 0x0A8D, Wb::ALetter),
+    (0x0A8F, 0x0A91, Wb::ALetter),
+    (0x0A93, 0x0AA8, Wb::ALetter),
+    (0x0AAA, 0x0AB0, Wb::ALetter),
+    (0x0AB2, 0x0AB3, Wb::ALetter),
+    (0x0AB5, 0x0AB9, Wb::ALetter),
+    (0x0ABC, 0x0ABC, Wb::Extend),
+    (0x0ABD, 0x0ABD, Wb::ALetter),
+    (0x0ABE, 0x0AC5, Wb::Extend),
+    (0x0AC7, 0x0AC9, Wb::Extend),
+    (0x0ACB, 0x0ACD, Wb::Extend),
+    (0x0AD0, 0x0AD0, Wb::ALetter),
+    (0x0AE0, 0x0AE1, Wb::ALetter),
+    (0x0AE2, 0x0AE3, Wb::Extend),
+    (0x0AE6, 0x0AEF, Wb::Numeric),
+    (0x0AF9, 0x0AF9, Wb::ALetter),
+    (0x0AFA, 0x0AFF, Wb::Extend),
+    (0x0B01, 0x0B03, Wb::Extend),
+    (0x0B05, 0x0B0C, Wb::ALetter),
+    (0x0B0F, 0x0B10, Wb::ALetter),
+    (0x0B13, 0x0B28, Wb::ALetter),
+    (0x0B2A, 0x0B30, Wb::ALetter),
+    (0x0B32, 0x0B33, Wb::ALetter),
+    (0x0B35, 0x0B39, Wb::ALetter),
+    (0x0B3C, 0x0B3C, Wb::Extend),
+    (0x0B3D, 0x0B3D, Wb::ALetter),
+    (0x0B3E, 0x0B44, Wb::Extend),
+    (0x0B47, 0x0B48, Wb::Extend),
+    (0x0B4B, 0x0B4D, Wb::Extend),
+    (0x0B55, 0x0B57, Wb::Extend),
+    (0x0B5C, 0x0B5D, Wb::ALetter),
+    (0x0B5F, 0x0B61, Wb::ALetter),
+    (0x0B62, 0x0B63, Wb::Extend),
+    (0x0B66, 0x0B6F, Wb::Numeric),
+    (0x0B71, 0x0B71, Wb::ALetter),
+    (0x0B82, 0x0B82, Wb::Extend),
+    (0x0B83, 0x0B83, Wb::ALetter),
+    (0x0B85, 0x0B8A, Wb::ALetter),
+    (0x0B8E, 0x0B90, Wb::ALetter),
+    (0x0B92, 0x0B95, Wb::ALetter),
+    (0x0B99, 0x0B9A, Wb::ALetter),
+    (0x0B9C, 0x0B9C, Wb::ALetter),
+    (0x0B9E, 0x0B9F, Wb::ALetter),
+    (0x0BA3, 0x0BA4, Wb::ALetter),
+    (0x0BA8, 0x0BAA, Wb::ALetter),
+    (0x0BAE, 0x0BB9, Wb::ALetter),
+    (0x0BBE, 0x0BC2, Wb::Extend),
+    (0x0BC6, 0x0BC8, Wb::Extend),
+    (0x0BCA, 0x0BCD, Wb::Extend),
+    (0x0BD0, 0x0BD0, Wb::ALetter),
+    (0x0BD7, 0x0BD7, Wb::Extend),
+    (0x0BE6, 0x0BEF, Wb::Numeric),
+    (0x0C00, 0x0C04, Wb::Extend),
+    (0x0C05, 0x0C0C, Wb::ALetter),
+    (0x0C0E, 0x0C10, Wb::ALetter),
+    (0x0C12, 0x0C28, Wb::ALetter),
+    (0x0C2A, 0x0C39, Wb::ALetter),
+    (0x0C3C, 0x0C3C, Wb::Extend),
+    (0x0C3D, 0x0C3D, Wb::ALetter),
+    (0x0C3E, 0x0C44, Wb::Extend),
+    (0x0C46, 0x0C48, Wb::Extend),
+    (0x0C4A, 0x0C4D, Wb::Extend),
+    (0x0C55, 0x0C56, Wb::Extend),
+    (0x0C58, 0x0C5A, Wb::ALetter),
+    (0x0C5C, 0x0C5D, Wb::ALetter),
+    (0x0C60, 0x0C61, Wb::ALetter),
+    (0x0C62, 0x0C63, Wb::Extend),
+    (0x0C66, 0x0C6F, Wb::Numeric),
+    (0x0C80, 0x0C80, Wb::ALetter),
+    (0x0C81, 0x0C83, Wb::Extend),
+    (0x0C85, 0x0C8C, Wb::ALetter),
+    (0x0C8E, 0x0C90, Wb::ALetter),
+    (0x0C92, 0x0CA8, Wb::ALetter),
+    (0x0CAA, 0x0CB3, Wb::ALetter),
+    (0x0CB5, 0x0CB9, Wb::ALetter),
+    (0x0CBC, 0x0CBC, Wb::Extend),
+    (0x0CBD, 0x0CBD, Wb::ALetter),
+    (0x0CBE, 0x0CC4, Wb::Extend),
+    (0x0CC6, 0x0CC8, Wb::Extend),
+    (0x0CCA, 0x0CCD, Wb::Extend),
+    (0x0CD5, 0x0CD6, Wb::Extend),
+    (0x0CDC, 0x0CDE, Wb::ALetter),
+    (0x0CE0, 0x0CE1, Wb::ALetter),
+    (0x0CE2, 0x0CE3, Wb::Extend),
+    (0x0CE6, 0x0CEF, Wb::Numeric),
+    (0x0CF1, 0x0CF2, Wb::ALetter),
+    (0x0CF3, 0x0CF3, Wb::Extend),
+    (0x0D00, 0x0D03, Wb::Extend),
+    (0x0D04, 0x0D0C, Wb::ALetter),
+    (0x0D0E, 0x0D10, Wb::ALetter),
+    (0x0D12, 0x0D3A, Wb::ALetter),
+    (0x0D3B, 0x0D3C, Wb::Extend),
+    (0x0D3D, 0x0D3D, Wb::ALetter),
+    (0x0D3E, 0x0D44, Wb::Extend),
+    (0x0D46, 0x0D48, Wb::Extend),
+    (0x0D4A, 0x0D4D, Wb::Extend),
+    (0x0D4E, 0x0D4E, Wb::ALetter),
+    (0x0D54, 0x0D56, Wb::ALetter),
+    (0x0D57, 0x0D57, Wb::Extend),
+    (0x0D5F, 0x0D61, Wb::ALetter),
+    (0x0D62, 0x0D63, Wb::Extend),
+    (0x0D66, 0x0D6F, Wb::Numeric),
+    (0x0D7A, 0x0D7F, Wb::ALetter),
+    (0x0D81, 0x0D83, Wb::Extend),
+    (0x0D85, 0x0D96, Wb::ALetter),
+    (0x0D9A, 0x0DB1, Wb::ALetter),
+    (0x0DB3, 0x0DBB, Wb::ALetter),
+    (0x0DBD, 0x0DBD, Wb::ALetter),
+    (0x0DC0, 0x0DC6, Wb::ALetter),
+    (0x0DCA, 0x0DCA, Wb::Extend),
+    (0x0DCF, 0x0DD4, Wb::Extend),
+    (0x0DD6, 0x0DD6, Wb::Extend),
+    (0x0DD8, 0x0DDF, Wb::Extend),
+    (0x0DE6, 0x0DEF, Wb::Numeric),
+    (0x0DF2, 0x0DF3, Wb::Extend),
+    (0x0E31, 0x0E31, Wb::Extend),
+    (0x0E34, 0x0E3A, Wb::Extend),
+    (0x0E47, 0x0E4E, Wb::Extend),
+    (0x0E50, 0x0E59, Wb::Numeric),
+    (0x0EB1, 0x0EB1, Wb::Extend),
+    (0x0EB4, 0x0EBC, Wb::Extend),
+    (0x0EC8, 0x0ECE, Wb::Extend),
+    (0x0ED0, 0x0ED9, Wb::Numeric),
+    (0x0F00, 0x0F00, Wb::ALetter),
+    (0x0F18, 0x0F19, Wb::Extend),
+    (0x0F20, 0x0F29, Wb::Numeric),
+    (0x0F35, 0x0F35, Wb::Extend),
+    (0x0F37, 0x0F37, Wb::Extend),
+    (0x0F39, 0x0F39, Wb::Extend),
+    (0x0F3E, 0x0F3F, Wb::Extend),
+    (0x0F40, 0x0F47, Wb::ALetter),
+    (0x0F49, 0x0F6C, Wb::ALetter),
+    (0x0F71, 0x0F84, Wb::Extend),
+    (0x0F86, 0x0F87, Wb::Extend),
+    (0x0F88, 0x0F8C, Wb::ALetter),
+    (0x0F8D, 0x0F97, Wb::Extend),
+    (0x0F99, 0x0FBC, Wb::Extend),
+    (0x0FC6, 0x0FC6, Wb::Extend),
+    (0x102B, 0x103E, Wb::Extend),
+    (0x1040, 0x1049, Wb::Numeric),
+    (0x1056, 0x1059, Wb::Extend),
+    (0x105E, 0x1060, Wb::Extend),
+    (0x1062, 0x1064, Wb::Extend),
+    (0x1067, 0x106D, Wb::Extend),
+    (0x1071, 0x1074, Wb::Extend),
+    (0x1082, 0x108D, Wb::Extend),
+    (0x108F, 0x108F, Wb::Extend),
+    (0x1090, 0x1099, Wb::Numeric),
+    (0x109A, 0x109D, Wb::Extend),
+    (0x10A0, 0x10C5, Wb::ALetter),
+    (0x10C7, 0x10C7, Wb::ALetter),
+    (0x10CD, 0x10CD, Wb::ALetter),
+    (0x10D0, 0x10FA, Wb::ALetter),
+    (0x10FC, 0x1248, Wb::ALetter),
+    (0x124A, 0x124D, Wb::ALetter),
+    (0x1250, 0x1256, Wb::ALetter),
+    (0x1258, 0x1258, Wb::ALetter),
+    (0x125A, 0x125D, Wb::ALetter),
+    (0x1260, 0x1288, Wb::ALetter),
+    (0x128A, 0x128D, Wb::ALetter),
+    (0x1290, 0x12B0, Wb::ALetter),
+    (0x12B2, 0x12B5, Wb::ALetter),
+    (0x12B8, 0x12BE, Wb::ALetter),
+    (0x12C0, 0x12C0, Wb::ALetter),
+    (0x12C2, 0x12C5, Wb::ALetter),
+    (0x12C8, 0x12D6, Wb::ALetter),
+    (0x12D8, 0x1310, Wb::ALetter),
+    (0x1312, 0x1315, Wb::ALetter),
+    (0x1318, 0x135A, Wb::ALetter),
+    (0x135D, 0x135F, Wb::Extend),
+    (0x1380, 0x138F, Wb::ALetter),
+    (0x13A0, 0x13F5, Wb::ALetter),
+    (0x13F8, 0x13FD, Wb::ALetter),
+    (0x1401, 0x166C, Wb::ALetter),
+    (0x166F, 0x167F, Wb::ALetter),
+    (0x1680, 0x1680, Wb::WSegSpace),
+    (0x1681, 0x169A, Wb::ALetter),
+    (0x16A0, 0x16EA, Wb::ALetter),
+    (0x16EE, 0x16F8, Wb::ALetter),
+    (0x1700, 0x1711, Wb::ALetter),
+    (0x1712, 0x1715, Wb::Extend),
+    (0x171F, 0x1731, Wb::ALetter),
+    (0x1732, 0x1734, Wb::Extend),
+    (0x1740, 0x1751, Wb::ALetter),
+    (0x1752, 0x1753, Wb::Extend),
+    (0x1760, 0x176C, Wb::ALetter),
+    (0x176E, 0x1770, Wb::ALetter),
+    (0x1772, 0x1773, Wb::Extend),
+    (0x17B4, 0x17D3, Wb::Extend),
+    (0x17DD, 0x17DD, Wb::Extend),
+    (0x17E0, 0x17E9, Wb::Numeric),
+    (0x180B, 0x180D, Wb::Extend),
+    (0x180E, 0x180E, Wb::Format),
+    (0x180F, 0x180F, Wb::Extend),
+    (0x1810, 0x1819, Wb::Numeric),
+    (0x1820, 0x1878, Wb::ALetter),
+    (0x1880, 0x1884, Wb::ALetter),
+    (0x1885, 0x1886, Wb::Extend),
+    (0x1887, 0x18A8, Wb::ALetter),
+    (0x18A9, 0x18A9, Wb::Extend),
+    (0x18AA, 0x18AA, Wb::ALetter),
+    (0x18B0, 0x18F5, Wb::ALetter),
+    (0x1900, 0x191E, Wb::ALetter),
+    (0x1920, 0x192B, Wb::Extend),
+    (0x1930, 0x193B, Wb::Extend),
+    (0x1946, 0x194F, Wb::Numeric),
+    (0x19D0, 0x19DA, Wb::Numeric),
+    (0x1A00, 0x1A16, Wb::ALetter),
+    (0x1A17, 0x1A1B, Wb::Extend),
+    (0x1A55, 0x1A5E, Wb::Extend),
+    (0x1A60, 0x1A7C, Wb::Extend),
+    (0x1A7F, 0x1A7F, Wb::Extend),
+    (0x1A80, 0x1A89, Wb::Numeric),
+    (0x1A90, 0x1A99, Wb::Numeric),
+    (0x1AB0, 0x1ADD, Wb::Extend),
+    (0x1AE0, 0x1AEB, Wb::Extend),
+    (0x1B00, 0x1B04, Wb::Extend),
+    (0x1B05, 0x1B33, Wb::ALetter),
+    (0x1B34, 0x1B44, Wb::Extend),
+    (0x1B45, 0x1B4C, Wb::ALetter),
+    (0x1B50, 0x1B59, Wb::Numeric),
+    (0x1B6B, 0x1B73, Wb::Extend),
+    (0x1B80, 0x1B82, Wb::Extend),
+    (0x1B83, 0x1BA0, Wb::ALetter),
+    (0x1BA1, 0x1BAD, Wb::Extend),
+    (0x1BAE, 0x1BAF, Wb::ALetter),
+    (0x1BB0, 0x1BB9, Wb::Numeric),
+    (0x1BBA, 0x1BE5, Wb::ALetter),
+    (0x1BE6, 0x1BF3, Wb::Extend),
+    (0x1C00, 0x1C23, Wb::ALetter),
+    (0x1C24, 0x1C37, Wb::Extend),
+    (0x1C40, 0x1C49, Wb::Numeric),
+    (0x1C4D, 0x1C4F, Wb::ALetter),
+    (0x1C50, 0x1C59, Wb::Numeric),
+    (0x1C5A, 0x1C7D, Wb::ALetter),
+    (0x1C80, 0x1C8A, Wb::ALetter),
+    (0x1C90, 0x1CBA, Wb::ALetter),
+    (0x1CBD, 0x1CBF, Wb::ALetter),
+    (0x1CD0, 0x1CD2, Wb::Extend),
+    (0x1CD4, 0x1CE8, Wb::Extend),
+    (0x1CE9, 0x1CEC, Wb::ALetter),
+    (0x1CED, 0x1CED, Wb::Extend),
+    (0x1CEE, 0x1CF3, Wb::ALetter),
+    (0x1CF4, 0x1CF4, Wb::Extend),
+    (0x1CF5, 0x1CF6, Wb::ALetter),
+    (0x1CF7, 0x1CF9, Wb::Extend),
+    (0x1CFA, 0x1CFA, Wb::ALetter),
+    (0x1D00, 0x1DBF, Wb::ALetter),
+    (0x1DC0, 0x1DFF, Wb::Extend),
+    (0x1E00, 0x1F15, Wb::ALetter),
+    (0x1F18, 0x1F1D, Wb::ALetter),
+    (0x1F20, 0x1F45, Wb::ALetter),
+    (0x1F48, 0x1F4D, Wb::ALetter),
+    (0x1F50, 0x1F57, Wb::ALetter),
+    (0x1F59, 0x1F59, Wb::ALetter),
+    (0x1F5B, 0x1F5B, Wb::ALetter),
+    (0x1F5D, 0x1F5D, Wb::ALetter),
+    (0x1F5F, 0x1F7D, Wb::ALetter),
+    (0x1F80, 0x1FB4, Wb::ALetter),
+    (0x1FB6, 0x1FBC, Wb::ALetter),
+    (0x1FBE, 0x1FBE, Wb::ALetter),
+    (0x1FC2, 0x1FC4, Wb::ALetter),
+    (0x1FC6, 0x1FCC, Wb::ALetter),
+    (0x1FD0, 0x1FD3, Wb::ALetter),
+    (0x1FD6, 0x1FDB, Wb::ALetter),
+    (0x1FE0, 0x1FEC, Wb::ALetter),
+    (0x1FF2, 0x1FF4, Wb::ALetter),
+    (0x1FF6, 0x1FFC, Wb::ALetter),
+    (0x2000, 0x2006, Wb::WSegSpace),
+    (0x2008, 0x200A, Wb::WSegSpace),
+    (0x200C, 0x200C, Wb::Extend),
+    (0x200D, 0x200D, Wb::Zwj),
+    (0x200E, 0x200F, Wb::Format),
+    (0x2018, 0x2019, Wb::MidNumLet),
+    (0x2024, 0x2024, Wb::MidNumLet),
+    (0x2027, 0x2027, Wb::MidLetter),
+    (0x2028, 0x2029, Wb::Newline),
+    (0x202A, 0x202E, Wb::Format),
+    (0x202F, 0x202F, Wb::ExtendNumLet),
+    (0x203F, 0x2040, Wb::ExtendNumLet),
+    (0x2044, 0x2044, Wb::MidNum),
+    (0x2054, 0x2054, Wb::ExtendNumLet),
+    (0x205F, 0x205F, Wb::WSegSpace),
+    (0x2060, 0x2064, Wb::Format),
+    (0x2066, 0x206F, Wb::Format),
+    (0x2071, 0x2071, Wb::ALetter),
+    (0x207F, 0x207F, Wb::ALetter),
+    (0x2090, 0x209C, Wb::ALetter),
+    (0x20D0, 0x20F0, Wb::Extend),
+    (0x2102, 0x2102, Wb::ALetter),
+    (0x2107, 0x2107, Wb::ALetter),
+    (0x210A, 0x2113, Wb::ALetter),
+    (0x2115, 0x2115, Wb::ALetter),
+    (0x2119, 0x211D, Wb::ALetter),
+    (0x2124, 0x2124, Wb::ALetter),
+    (0x2126, 0x2126, Wb::ALetter),
+    (0x2128, 0x2128, Wb::ALetter),
+    (0x212A, 0x212D, Wb::ALetter),
+    (0x212F, 0x2139, Wb::ALetter),
+    (0x213C, 0x213F, Wb::ALetter),
+    (0x2145, 0x2149, Wb::ALetter),
+    (0x214E, 0x214E, Wb::ALetter),
+    (0x2160, 0x2188, Wb::ALetter),
+    (0x24B6, 0x24E9, Wb::ALetter),
+    (0x2C00, 0x2CE4, Wb::ALetter),
+    (0x2CEB, 0x2CEE, Wb::ALetter),
+    (0x2CEF, 0x2CF1, Wb::Extend),
+    (0x2CF2, 0x2CF3, Wb::ALetter),
+    (0x2D00, 0x2D25, Wb::ALetter),
+    (0x2D27, 0x2D27, Wb::ALetter),
+    (0x2D2D, 0x2D2D, Wb::ALetter),
+    (0x2D30, 0x2D67, Wb::ALetter),
+    (0x2D6F, 0x2D6F, Wb::ALetter),
+    (0x2D7F, 0x2D7F, Wb::Extend),
+    (0x2D80, 0x2D96, Wb::ALetter),
+    (0x2DA0, 0x2DA6, Wb::ALetter),
+    (0x2DA8, 0x2DAE, Wb::ALetter),
+    (0x2DB0, 0x2DB6, Wb::ALetter),
+    (0x2DB8, 0x2DBE, Wb::ALetter),
+    (0x2DC0, 0x2DC6, Wb::ALetter),
+    (0x2DC8, 0x2DCE, Wb::ALetter),
+    (0x2DD0, 0x2DD6, Wb::ALetter),
+    (0x2DD8, 0x2DDE, Wb::ALetter),
+    (0x2DE0, 0x2DFF, Wb::Extend),
+    (0x2E2F, 0x2E2F, Wb::ALetter),
+    (0x3000, 0x3000, Wb::WSegSpace),
+    (0x3005, 0x3005, Wb::ALetter),
+    (0x302A, 0x302F, Wb::Extend),
+    (0x3031, 0x3035, Wb::Katakana),
+    (0x303B, 0x303C, Wb::ALetter),
+    (0x3099, 0x309A, Wb::Extend),
+    (0x309B, 0x309C, Wb::Katakana),
+    (0x30A0, 0x30FA, Wb::Katakana),
+    (0x30FC, 0x30FF, Wb::Katakana),
+    (0x3105, 0x312F, Wb::ALetter),
+    (0x3131, 0x318E, Wb::ALetter),
+    (0x31A0, 0x31BF, Wb::ALetter),
+    (0x31F0, 0x31FF, Wb::Katakana),
+    (0x32D0, 0x32FE, Wb::Katakana),
+    (0x3300, 0x3357, Wb::Katakana),
+    (0xA000, 0xA48C, Wb::ALetter),
+    (0xA4D0, 0xA4FD, Wb::ALetter),
+    (0xA500, 0xA60C, Wb::ALetter),
+    (0xA610, 0xA61F, Wb::ALetter),
+    (0xA620, 0xA629, Wb::Numeric),
+    (0xA62A, 0xA62B, Wb::ALetter),
+    (0xA640, 0xA66E, Wb::ALetter),
+    (0xA66F, 0xA672, Wb::Extend),
+    (0xA674, 0xA67D, Wb::Extend),
+    (0xA67F, 0xA69D, Wb::ALetter),
+    (0xA69E, 0xA69F, Wb::Extend),
+    (0xA6A0, 0xA6EF, Wb::ALetter),
+    (0xA6F0, 0xA6F1, Wb::Extend),
+    (0xA708, 0xA7DC, Wb::ALetter),
+    (0xA7F1, 0xA801, Wb::ALetter),
+    (0xA802, 0xA802, Wb::Extend),
+    (0xA803, 0xA805, Wb::ALetter),
+    (0xA806, 0xA806, Wb::Extend),
+    (0xA807, 0xA80A, Wb::ALetter),
+    (0xA80B, 0xA80B, Wb::Extend),
+    (0xA80C, 0xA822, Wb::ALetter),
+    (0xA823, 0xA827, Wb::Extend),
+    (0xA82C, 0xA82C, Wb::Extend),
+    (0xA840, 0xA873, Wb::ALetter),
+    (0xA880, 0xA881, Wb::Extend),
+    (0xA882, 0xA8B3, Wb::ALetter),
+    (0xA8B4, 0xA8C5, Wb::Extend),
+    (0xA8D0, 0xA8D9, Wb::Numeric),
+    (0xA8E0, 0xA8F1, Wb::Extend),
+    (0xA8F2, 0xA8F7, Wb::ALetter),
+    (0xA8FB, 0xA8FB, Wb::ALetter),
+    (0xA8FD, 0xA8FE, Wb::ALetter),
+    (0xA8FF, 0xA8FF, Wb::Extend),
+    (0xA900, 0xA909, Wb::Numeric),
+    (0xA90A, 0xA925, Wb::ALetter),
+    (0xA926, 0xA92D, Wb::Extend),
+    (0xA930, 0xA946, Wb::ALetter),
+    (0xA947, 0xA953, Wb::Extend),
+    (0xA960, 0xA97C, Wb::ALetter),
+    (0xA980, 0xA983, Wb::Extend),
+    (0xA984, 0xA9B2, Wb::ALetter),
+    (0xA9B3, 0xA9C0, Wb::Extend),
+    (0xA9CF, 0xA9CF, Wb::ALetter),
+    (0xA9D0, 0xA9D9, Wb::Numeric),
+    (0xA9E5, 0xA9E5, Wb::Extend),
+    (0xA9F0, 0xA9F9, Wb::Numeric),
+    (0xAA00, 0xAA28, Wb::ALetter),
+    (0xAA29, 0xAA36, Wb::Extend),
+    (0xAA40, 0xAA42, Wb::ALetter),
+    (0xAA43, 0xAA43, Wb::Extend),
+    (0xAA44, 0xAA4B, Wb::ALetter),
+    (0xAA4C, 0xAA4D, Wb::Extend),
+    (0xAA50, 0xAA59, Wb::Numeric),
+    (0xAA7B, 0xAA7D, Wb::Extend),
+    (0xAAB0, 0xAAB0, Wb::Extend),
+    (0xAAB2, 0xAAB4, Wb::Extend),
+    (0xAAB7, 0xAAB8, Wb::Extend),
+    (0xAABE, 0xAABF, Wb::Extend),
+    (0xAAC1, 0xAAC1, Wb::Extend),
+    (0xAAE0, 0xAAEA, Wb::ALetter),
+    (0xAAEB, 0xAAEF, Wb::Extend),
+    (0xAAF2, 0xAAF4, Wb::ALetter),
+    (0xAAF5, 0xAAF6, Wb::Extend),
+    (0xAB01, 0xAB06, Wb::ALetter),
+    (0xAB09, 0xAB0E, Wb::ALetter),
+    (0xAB11, 0xAB16, Wb::ALetter),
+    (0xAB20, 0xAB26, Wb::ALetter),
+    (0xAB28, 0xAB2E, Wb::ALetter),
+    (0xAB30, 0xAB69, Wb::ALetter),
+    (0xAB70, 0xABE2, Wb::ALetter),
+    (0xABE3, 0xABEA, Wb::Extend),
+    (0xABEC, 0xABED, Wb::Extend),
+    (0xABF0, 0xABF9, Wb::Numeric),
+    (0xAC00, 0xD7A3, Wb::ALetter),
+    (0xD7B0, 0xD7C6, Wb::ALetter),
+    (0xD7CB, 0xD7FB, Wb::ALetter),
+    (0xFB00, 0xFB06, Wb::ALetter),
+    (0xFB13, 0xFB17, Wb::ALetter),
+    (0xFB1D, 0xFB1D, Wb::HebrewLetter),
+    (0xFB1E, 0xFB1E, Wb::Extend),
+    (0xFB1F, 0xFB28, Wb::HebrewLetter),
+    (0xFB2A, 0xFB36, Wb::HebrewLetter),
+    (0xFB38, 0xFB3C, Wb::HebrewLetter),
+    (0xFB3E, 0xFB3E, Wb::HebrewLetter),
+    (0xFB40, 0xFB41, Wb::HebrewLetter),
+    (0xFB43, 0xFB44, Wb::HebrewLetter),
+    (0xFB46, 0xFB4F, Wb::HebrewLetter),
+    (0xFB50, 0xFBB1, Wb::ALetter),
+    (0xFBD3, 0xFD3D, Wb::ALetter),
+    (0xFD50, 0xFD8F, Wb::ALetter),
+    (0xFD92, 0xFDC7, Wb::ALetter),
+    (0xFDF0, 0xFDFB, Wb::ALetter),
+    (0xFE00, 0xFE0F, Wb::Extend),
+    (0xFE13, 0xFE13, Wb::MidLetter),
+    (0xFE20, 0xFE2F, Wb::Extend),
+    (0xFE33, 0xFE34, Wb::ExtendNumLet),
+    (0xFE4D, 0xFE4F, Wb::ExtendNumLet),
+    (0xFE50, 0xFE50, Wb::MidNum),
+    (0xFE52, 0xFE52, Wb::MidNumLet),
+    (0xFE54, 0xFE54, Wb::MidNum),
+    (0xFE55, 0xFE55, Wb::MidLetter),
+    (0xFE70, 0xFE74, Wb::ALetter),
+    (0xFE76, 0xFEFC, Wb::ALetter),
+    (0xFEFF, 0xFEFF, Wb::Format),
+    (0xFF07, 0xFF07, Wb::MidNumLet),
+    (0xFF0C, 0xFF0C, Wb::MidNum),
+    (0xFF0E, 0xFF0E, Wb::MidNumLet),
+    (0xFF10, 0xFF19, Wb::Numeric),
+    (0xFF1A, 0xFF1A, Wb::MidLetter),
+    (0xFF1B, 0xFF1B, Wb::MidNum),
+    (0xFF21, 0xFF3A, Wb::ALetter),
+    (0xFF3F, 0xFF3F, Wb::ExtendNumLet),
+    (0xFF41, 0xFF5A, Wb::ALetter),
+    (0xFF66, 0xFF9D, Wb::Katakana),
+    (0xFF9E, 0xFF9F, Wb::Extend),
+    (0xFFA0, 0xFFBE, Wb::ALetter),
+    (0xFFC2, 0xFFC7, Wb::ALetter),
+    (0xFFCA, 0xFFCF, Wb::ALetter),
+    (0xFFD2, 0xFFD7, Wb::ALetter),
+    (0xFFDA, 0xFFDC, Wb::ALetter),
+    (0xFFF9, 0xFFFB, Wb::Format),
+    (0x10000, 0x1000B, Wb::ALetter),
+    (0x1000D, 0x10026, Wb::ALetter),
+    (0x10028, 0x1003A, Wb::ALetter),
+    (0x1003C, 0x1003D, Wb::ALetter),
+    (0x1003F, 0x1004D, Wb::ALetter),
+    (0x10050, 0x1005D, Wb::ALetter),
+    (0x10080, 0x100FA, Wb::ALetter),
+    (0x10140, 0x10174, Wb::ALetter),
+    (0x101FD, 0x101FD, Wb::Extend),
+    (0x10280, 0x1029C, Wb::ALetter),
+    (0x102A0, 0x102D0, Wb::ALetter),
+    (0x102E0, 0x102E0, Wb::Extend),
+    (0x10300, 0x1031F, Wb::ALetter),
+    (0x1032D, 0x1034A, Wb::ALetter),
+    (0x10350, 0x10375, Wb::ALetter),
+    (0x10376, 0x1037A, Wb::Extend),
+    (0x10380, 0x1039D, Wb::ALetter),
+    (0x103A0, 0x103C3, Wb::ALetter),
+    (0x103C8, 0x103CF, Wb::ALetter),
+    (0x103D1, 0x103D5, Wb::ALetter),
+    (0x10400, 0x1049D, Wb::ALetter),
+    (0x104A0, 0x104A9, Wb::Numeric),
+    (0x104B0, 0x104D3, Wb::ALetter),
+    (0x104D8, 0x104FB, Wb::ALetter),
+    (0x10500, 0x10527, Wb::ALetter),
+    (0x10530, 0x10563, Wb::ALetter),
+    (0x10570, 0x1057A, Wb::ALetter),
+    (0x1057C, 0x1058A, Wb::ALetter),
+    (0x1058C, 0x10592, Wb::ALetter),
+    (0x10594, 0x10595, Wb::ALetter),
+    (0x10597, 0x105A1, Wb::ALetter),
+    (0x105A3, 0x105B1, Wb::ALetter),
+    (0x105B3, 0x105B9, Wb::ALetter),
+    (0x105BB, 0x105BC, Wb::ALetter),
+    (0x105C0, 0x105F3, Wb::ALetter),
+    (0x10600, 0x10736, Wb::ALetter),
+    (0x10740, 0x10755, Wb::ALetter),
+    (0x10760, 0x10767, Wb::ALetter),
+    (0x10780, 0x10785, Wb::ALetter),
+    (0x10787, 0x107B0, Wb::ALetter),
+    (0x107B2, 0x107BA, Wb::ALetter),
+    (0x10800, 0x10805, Wb::ALetter),
+    (0x10808, 0x10808, Wb::ALetter),
+    (0x1080A, 0x10835, Wb::ALetter),
+    (0x10837, 0x10838, Wb::ALetter),
+    (0x1083C, 0x1083C, Wb::ALetter),
+    (0x1083F, 0x10855, Wb::ALetter),
+    (0x10860, 0x10876, Wb::ALetter),
+    (0x10880, 0x1089E, Wb::ALetter),
+    (0x108E0, 0x108F2, Wb::ALetter),
+    (0x108F4, 0x108F5, Wb::ALetter),
+    (0x10900, 0x10915, Wb::ALetter),
+    (0x10920, 0x10939, Wb::ALetter),
+    (0x10940, 0x10959, Wb::ALetter),
+    (0x10980, 0x109B7, Wb::ALetter),
+    (0x109BE, 0x109BF, Wb::ALetter),
+    (0x10A00, 0x10A00, Wb::ALetter),
+    (0x10A01, 0x10A03, Wb::Extend),
+    (0x10A05, 0x10A06, Wb::Extend),
+    (0x10A0C, 0x10A0F, Wb::Extend),
+    (0x10A10, 0x10A13, Wb::ALetter),
+    (0x10A15, 0x10A17, Wb::ALetter),
+    (0x10A19, 0x10A35, Wb::ALetter),
+    (0x10A38, 0x10A3A, Wb::Extend),
+    (0x10A3F, 0x10A3F, Wb::Extend),
+    (0x10A60, 0x10A7C, Wb::ALetter),
+    (0x10A80, 0x10A9C, Wb::ALetter),
+    (0x10AC0, 0x10AC7, Wb::ALetter),
+    (0x10AC9, 0x10AE4, Wb::ALetter),
+    (0x10AE5, 0x10AE6, Wb::Extend),
+    (0x10B00, 0x10B35, Wb::ALetter),
+    (0x10B40, 0x10B55, Wb::ALetter),
+    (0x10B60, 0x10B72, Wb::ALetter),
+    (0x10B80, 0x10B91, Wb::ALetter),
+    (0x10C00, 0x10C48, Wb::ALetter),
+    (0x10C80, 0x10CB2, Wb::ALetter),
+    (0x10CC0, 0x10CF2, Wb::ALetter),
+    (0x10D00, 0x10D23, Wb::ALetter),
+    (0x10D24, 0x10D27, Wb::Extend),
+    (0x10D30, 0x10D39, Wb::Numeric),
+    (0x10D40, 0x10D49, Wb::Numeric),
+    (0x10D4A, 0x10D65, Wb::ALetter),
+    (0x10D69, 0x10D6D, Wb::Extend),
+    (0x10D6F, 0x10D85, Wb::ALetter),
+    (0x10E80, 0x10EA9, Wb::ALetter),
+    (0x10EAB, 0x10EAC, Wb::Extend),
+    (0x10EB0, 0x10EB1, Wb::ALetter),
+    (0x10EC2, 0x10EC7, Wb::ALetter),
+    (0x10EFA, 0x10EFF, Wb::Extend),
+    (0x10F00, 0x10F1C, Wb::ALetter),
+    (0x10F27, 0x10F27, Wb::ALetter),
+    (0x10F30, 0x10F45, Wb::ALetter),
+    (0x10F46, 0x10F50, Wb::Extend),
+    (0x10F70, 0x10F81, Wb::ALetter),
+    (0x10F82, 0x10F85, Wb::Extend),
+    (0x10FB0, 0x10FC4, Wb::ALetter),
+    (0x10FE0, 0x10FF6, Wb::ALetter),
+    (0x11000, 0x11002, Wb::Extend),
+    (0x11003, 0x11037, Wb::ALetter),
+    (0x11038, 0x11046, Wb::Extend),
+    (0x11066, 0x1106F, Wb::Numeric),
+    (0x11070, 0x11070, Wb::Extend),
+    (0x11071, 0x11072, Wb::ALetter),
+    (0x11073, 0x11074, Wb::Extend),
+    (0x11075, 0x11075, Wb::ALetter),
+    (0x1107F, 0x11082, Wb::Extend),
+    (0x11083, 0x110AF, Wb::ALetter),
+    (0x110B0, 0x110BA, Wb::Extend),
+    (0x110BD, 0x110BD, Wb::Numeric),
+    (0x110C2, 0x110C2, Wb::Extend),
+    (0x110CD, 0x110CD, Wb::Numeric),
+    (0x110D0, 0x110E8, Wb::ALetter),
+    (0x110F0, 0x110F9, Wb::Numeric),
+    (0x11100, 0x11102, Wb::Extend),
+    (0x11103, 0x11126, Wb::ALetter),
+    (0x11127, 0x11134, Wb::Extend),
+    (0x11136, 0x1113F, Wb::Numeric),
+    (0x11144, 0x11144, Wb::ALetter),
+    (0x11145, 0x11146, Wb::Extend),
+    (0x11147, 0x11147, Wb::ALetter),
+    (0x11150, 0x11172, Wb::ALetter),
+    (0x11173, 0x11173, Wb::Extend),
+    (0x11176, 0x11176, Wb::ALetter),
+    (0x11180, 0x11182, Wb::Extend),
+    (0x11183, 0x111B2, Wb::ALetter),
+    (0x111B3, 0x111C0, Wb::Extend),
+    (0x111C1, 0x111C4, Wb::ALetter),
+    (0x111C9, 0x111CC, Wb::Extend),
+    (0x111CE, 0x111CF, Wb::Extend),
+    (0x111D0, 0x111D9, Wb::Numeric),
+    (0x111DA, 0x111DA, Wb::ALetter),
+    (0x111DC, 0x111DC, Wb::ALetter),
+    (0x11200, 0x11211, Wb::ALetter),
+    (0x11213, 0x1122B, Wb::ALetter),
+    (0x1122C, 0x11237, Wb::Extend),
+    (0x1123E, 0x1123E, Wb::Extend),
+    (0x1123F, 0x11240, Wb::ALetter),
+    (0x11241, 0x11241, Wb::Extend),
+    (0x11280, 0x11286, Wb::ALetter),
+    (0x11288, 0x11288, Wb::ALetter),
+    (0x1128A, 0x1128D, Wb::ALetter),
+    (0x1128F, 0x1129D, Wb::ALetter),
+    (0x1129F, 0x112A8, Wb::ALetter),
+    (0x112B0, 0x112DE, Wb::ALetter),
+    (0x112DF, 0x112EA, Wb::Extend),
+    (0x112F0, 0x112F9, Wb::Numeric),
+    (0x11300, 0x11303, Wb::Extend),
+    (0x11305, 0x1130C, Wb::ALetter),
+    (0x1130F, 0x11310, Wb::ALetter),
+    (0x11313, 0x11328, Wb::ALetter),
+    (0x1132A, 0x11330, Wb::ALetter),
+    (0x11332, 0x11333, Wb::ALetter),
+    (0x11335, 0x11339, Wb::ALetter),
+    (0x1133B, 0x1133C, Wb::Extend),
+    (0x1133D, 0x1133D, Wb::ALetter),
+    (0x1133E, 0x11344, Wb::Extend),
+    (0x11347, 0x11348, Wb::Extend),
+    (0x1134B, 0x1134D, Wb::Extend),
+    (0x11350, 0x11350, Wb::ALetter),
+    (0x11357, 0x11357, Wb::Extend),
+    (0x1135D, 0x11361, Wb::ALetter),
+    (0x11362, 0x11363, Wb::Extend),
+    (0x11366, 0x1136C, Wb::Extend),
+    (0x11370, 0x11374, Wb::Extend),
+    (0x11380, 0x11389, Wb::ALetter),
+    (0x1138B, 0x1138B, Wb::ALetter),
+    (0x1138E, 0x1138E, Wb::ALetter),
+    (0x11390, 0x113B5, Wb::ALetter),
+    (0x113B7, 0x113B7, Wb::ALetter),
+    (0x113B8, 0x113C0, Wb::Extend),
+    (0x113C2, 0x113C2, Wb::Extend),
+    (0x113C5, 0x113C5, Wb::Extend),
+    (0x113C7, 0x113CA, Wb::Extend),
+    (0x113CC, 0x113D0, Wb::Extend),
+    (0x113D1, 0x113D1, Wb::ALetter),
+    (0x113D2, 0x113D2, Wb::Extend),
+    (0x113D3, 0x113D3, Wb::ALetter),
+    (0x113E1, 0x113E2, Wb::Extend),
+    (0x11400, 0x11434, Wb::ALetter),
+    (0x11435, 0x11446, Wb::Extend),
+    (0x11447, 0x1144A, Wb::ALetter),
+    (0x11450, 0x11459, Wb::Numeric),
+    (0x1145E, 0x1145E, Wb::Extend),
+    (0x1145F, 0x11461, Wb::ALetter),
+    (0x11480, 0x114AF, Wb::ALetter),
+    (0x114B0, 0x114C3, Wb::Extend),
+    (0x114C4, 0x114C5, Wb::ALetter),
+    (0x114C7, 0x114C7, Wb::ALetter),
+    (0x114D0, 0x114D9, Wb::Numeric),
+    (0x11580, 0x115AE, Wb::ALetter),
+    (0x115AF, 0x115B5, Wb::Extend),
+    (0x115B8, 0x115C0, Wb::Extend),
+    (0x115D8, 0x115DB, Wb::ALetter),
+    (0x115DC, 0x115DD, Wb::Extend),
+    (0x11600, 0x1162F, Wb::ALetter),
+    (0x11630, 0x11640, Wb::Extend),
+    (0x11644, 0x11644, Wb::ALetter),
+    (0x11650, 0x11659, Wb::Numeric),
+    (0x11680, 0x116AA, Wb::ALetter),
+    (0x116AB, 0x116B7, Wb::Extend),
+    (0x116B8, 0x116B8, Wb::ALetter),
+    (0x116C0, 0x116C9, Wb::Numeric),
+    (0x116D0, 0x116E3, Wb::Numeric),
+    (0x1171D, 0x1172B, Wb::Extend),
+    (0x11730, 0x11739, Wb::Numeric),
+    (0x11800, 0x1182B, Wb::ALetter),
+    (0x1182C, 0x1183A, Wb::Extend),
+    (0x118A0, 0x118DF, Wb::ALetter),
+    (0x118E0, 0x118E9, Wb::Numeric),
+    (0x118FF, 0x11906, Wb::ALetter),
+    (0x11909, 0x11909, Wb::ALetter),
+    (0x1190C, 0x11913, Wb::ALetter),
+    (0x11915, 0x11916, Wb::ALetter),
+    (0x11918, 0x1192F, Wb::ALetter),
+    (0x11930, 0x11935, Wb::Extend),
+    (0x11937, 0x11938, Wb::Extend),
+    (0x1193B, 0x1193E, Wb::Extend),
+    (0x1193F, 0x1193F, Wb::ALetter),
+    (0x11940, 0x11940, Wb::Extend),
+    (0x11941, 0x11941, Wb::ALetter),
+    (0x11942, 0x11943, Wb::Extend),
+    (0x11950, 0x11959, Wb::Numeric),
+    (0x119A0, 0x119A7, Wb::ALetter),
+    (0x119AA, 0x119D0, Wb::ALetter),
+    (0x119D1, 0x119D7, Wb::Extend),
+    (0x119DA, 0x119E0, Wb::Extend),
+    (0x119E1, 0x119E1, Wb::ALetter),
+    (0x119E3, 0x119E3, Wb::ALetter),
+    (0x119E4, 0x119E4, Wb::Extend),
+    (0x11A00, 0x11A00, Wb::ALetter),
+    (0x11A01, 0x11A0A, Wb::Extend),
+    (0x11A0B, 0x11A32, Wb::ALetter),
+    (0x11A33, 0x11A39, Wb::Extend),
+    (0x11A3A, 0x11A3A, Wb::ALetter),
+    (0x11A3B, 0x11A3E, Wb::Extend),
+    (0x11A47, 0x11A47, Wb::Extend),
+    (0x11A50, 0x11A50, Wb::ALetter),
+    (0x11A51, 0x11A5B, Wb::Extend),
+    (0x11A5C, 0x11A89, Wb::ALetter),
+    (0x11A8A, 0x11A99, Wb::Extend),
+    (0x11A9D, 0x11A9D, Wb::ALetter),
+    (0x11AB0, 0x11AF8, Wb::ALetter),
+    (0x11B60, 0x11B67, Wb::Extend),
+    (0x11BC0, 0x11BE0, Wb::ALetter),
+    (0x11BF0, 0x11BF9, Wb::Numeric),
+    (0x11C00, 0x11C08, Wb::ALetter),
+    (0x11C0A, 0x11C2E, Wb::ALetter),
+    (0x11C2F, 0x11C36, Wb::Extend),
+    (0x11C38, 0x11C3F, Wb::Extend),
+    (0x11C40, 0x11C40, Wb::ALetter),
+    (0x11C50, 0x11C59, Wb::Numeric),
+    (0x11C72, 0x11C8F, Wb::ALetter),
+    (0x11C92, 0x11CA7, Wb::Extend),
+    (0x11CA9, 0x11CB6, Wb::Extend),
+    (0x11D00, 0x11D06, Wb::ALetter),
+    (0x11D08, 0x11D09, Wb::ALetter),
+    (0x11D0B, 0x11D30, Wb::ALetter),
+    (0x11D31, 0x11D36, Wb::Extend),
+    (0x11D3A, 0x11D3A, Wb::Extend),
+    (0x11D3C, 0x11D3D, Wb::Extend),
+    (0x11D3F, 0x11D45, Wb::Extend),
+    (0x11D46, 0x11D46, Wb::ALetter),
+    (0x11D47, 0x11D47, Wb::Extend),
+    (0x11D50, 0x11D59, Wb::Numeric),
+    (0x11D60, 0x11D65, Wb::ALetter),
+    (0x11D67, 0x11D68, Wb::ALetter),
+    (0x11D6A, 0x11D89, Wb::ALetter),
+    (0x11D8A, 0x11D8E, Wb::Extend),
+    (0x11D90, 0x11D91, Wb::Extend),
+    (0x11D93, 0x11D97, Wb::Extend),
+    (0x11D98, 0x11D98, Wb::ALetter),
+    (0x11DA0, 0x11DA9, Wb::Numeric),
+    (0x11DB0, 0x11DDB, Wb::ALetter),
+    (0x11DE0, 0x11DE9, Wb::Numeric),
+    (0x11EE0, 0x11EF2, Wb::ALetter),
+    (0x11EF3, 0x11EF6, Wb::Extend),
+    (0x11F00, 0x11F01, Wb::Extend),
+    (0x11F02, 0x11F02, Wb::ALetter),
+    (0x11F03, 0x11F03, Wb::Extend),
+    (0x11F04, 0x11F10, Wb::ALetter),
+    (0x11F12, 0x11F33, Wb::ALetter),
+    (0x11F34, 0x11F3A, Wb::Extend),
+    (0x11F3E, 0x11F42, Wb::Extend),
+    (0x11F50, 0x11F59, Wb::Numeric),
+    (0x11F5A, 0x11F5A, Wb::Extend),
+    (0x11FB0, 0x11FB0, Wb::ALetter),
+    (0x12000, 0x12399, Wb::ALetter),
+    (0x12400, 0x1246E, Wb::ALetter),
+    (0x12480, 0x12543, Wb::ALetter),
+    (0x12F90, 0x12FF0, Wb::ALetter),
+    (0x13000, 0x1342F, Wb::ALetter),
+    (0x13430, 0x1343F, Wb::Format),
+    (0x13440, 0x13440, Wb::Extend),
+    (0x13441, 0x13446, Wb::ALetter),
+    (0x13447, 0x13455, Wb::Extend),
+    (0x13460, 0x143FA, Wb::ALetter),
+    (0x14400, 0x14646, Wb::ALetter),
+    (0x16100, 0x1611D, Wb::ALetter),
+    (0x1611E, 0x1612F, Wb::Extend),
+    (0x16130, 0x16139, Wb::Numeric),
+    (0x16800, 0x16A38, Wb::ALetter),
+    (0x16A40, 0x16A5E, Wb::ALetter),
+    (0x16A60, 0x16A69, Wb::Numeric),
+    (0x16A70, 0x16ABE, Wb::ALetter),
+    (0x16AC0, 0x16AC9, Wb::Numeric),
+    (0x16AD0, 0x16AED, Wb::ALetter),
+    (0x16AF0, 0x16AF4, Wb::Extend),
+    (0x16B00, 0x16B2F, Wb::ALetter),
+    (0x16B30, 0x16B36, Wb::Extend),
+    (0x16B40, 0x16B43, Wb::ALetter),
+    (0x16B50, 0x16B59, Wb::Numeric),
+    (0x16B63, 0x16B77, Wb::ALetter),
+    (0x16B7D, 0x16B8F, Wb::ALetter),
+    (0x16D40, 0x16D6C, Wb::ALetter),
+    (0x16D70, 0x16D79, Wb::Numeric),
+    (0x16E40, 0x16E7F, Wb::ALetter),
+    (0x16EA0, 0x16EB8, Wb::ALetter),
+    (0x16EBB, 0x16ED3, Wb::ALetter),
+    (0x16F00, 0x16F4A, Wb::ALetter),
+    (0x16F4F, 0x16F4F, Wb::Extend),
+    (0x16F50, 0x16F50, Wb::ALetter),
+    (0x16F51, 0x16F87, Wb::Extend),
+    (0x16F8F, 0x16F92, Wb::Extend),
+    (0x16F93, 0x16F9F, Wb::ALetter),
+    (0x16FE0, 0x16FE1, Wb::ALetter),
+    (0x16FE3, 0x16FE3, Wb::ALetter),
+    (0x16FE4, 0x16FE4, Wb::Extend),
+    (0x16FF0, 0x16FF1, Wb::Extend),
+    (0x1AFF0, 0x1AFF3, Wb::Katakana),
+    (0x1AFF5, 0x1AFFB, Wb::Katakana),
+    (0x1AFFD, 0x1AFFE, Wb::Katakana),
+    (0x1B000, 0x1B000, Wb::Katakana),
+    (0x1B120, 0x1B122, Wb::Katakana),
+    (0x1B155, 0x1B155, Wb::Katakana),
+    (0x1B164, 0x1B167, Wb::Katakana),
+    (0x1BC00, 0x1BC6A, Wb::ALetter),
+    (0x1BC70, 0x1BC7C, Wb::ALetter),
+    (0x1BC80, 0x1BC88, Wb::ALetter),
+    (0x1BC90, 0x1BC99, Wb::ALetter),
+    (0x1BC9D, 0x1BC9E, Wb::Extend),
+    (0x1BCA0, 0x1BCA3, Wb::Format),
+    (0x1CCF0, 0x1CCF9, Wb::Numeric),
+    (0x1CF00, 0x1CF2D, Wb::Extend),
+    (0x1CF30, 0x1CF46, Wb::Extend),
+    (0x1D165, 0x1D169, Wb::Extend),
+    (0x1D16D, 0x1D172, Wb::Extend),
+    (0x1D173, 0x1D17A, Wb::Format),
+    (0x1D17B, 0x1D182, Wb::Extend),
+    (0x1D185, 0x1D18B, Wb::Extend),
+    (0x1D1AA, 0x1D1AD, Wb::Extend),
+    (0x1D242, 0x1D244, Wb::Extend),
+    (0x1D400, 0x1D454, Wb::ALetter),
+    (0x1D456, 0x1D49C, Wb::ALetter),
+    (0x1D49E, 0x1D49F, Wb::ALetter),
+    (0x1D4A2, 0x1D4A2, Wb::ALetter),
+    (0x1D4A5, 0x1D4A6, Wb::ALetter),
+    (0x1D4A9, 0x1D4AC, Wb::ALetter),
+    (0x1D4AE, 0x1D4B9, Wb::ALetter),
+    (0x1D4BB, 0x1D4BB, Wb::ALetter),
+    (0x1D4BD, 0x1D4C3, Wb::ALetter),
+    (0x1D4C5, 0x1D505, Wb::ALetter),
+    (0x1D507, 0x1D50A, Wb::ALetter),
+    (0x1D50D, 0x1D514, Wb::ALetter),
+    (0x1D516, 0x1D51C, Wb::ALetter),
+    (0x1D51E, 0x1D539, Wb::ALetter),
+    (0x1D53B, 0x1D53E, Wb::ALetter),
+    (0x1D540, 0x1D544, Wb::ALetter),
+    (0x1D546, 0x1D546, Wb::ALetter),
+    (0x1D54A, 0x1D550, Wb::ALetter),
+    (0x1D552, 0x1D6A5, Wb::ALetter),
+    (0x1D6A8, 0x1D6C0, Wb::ALetter),
+    (0x1D6C2, 0x1D6DA, Wb::ALetter),
+    (0x1D6DC, 0x1D6FA, Wb::ALetter),
+    (0x1D6FC, 0x1D714, Wb::ALetter),
+    (0x1D716, 0x1D734, Wb::ALetter),
+    (0x1D736, 0x1D74E, Wb::ALetter),
+    (0x1D750, 0x1D76E, Wb::ALetter),
+    (0x1D770, 0x1D788, Wb::ALetter),
+    (0x1D78A, 0x1D7A8, Wb::ALetter),
+    (0x1D7AA, 0x1D7C2, Wb::ALetter),
+    (0x1D7C4, 0x1D7CB, Wb::ALetter),
+    (0x1D7CE, 0x1D7FF, Wb::Numeric),
+    (0x1DA00, 0x1DA36, Wb::Extend),
+    (0x1DA3B, 0x1DA6C, Wb::Extend),
+    (0x1DA75, 0x1DA75, Wb::Extend),
+    (0x1DA84, 0x1DA84, Wb::Extend),
+    (0x1DA9B, 0x1DA9F, Wb::Extend),
+    (0x1DAA1, 0x1DAAF, Wb::Extend),
+    (0x1DF00, 0x1DF1E, Wb::ALetter),
+    (0x1DF25, 0x1DF2A, Wb::ALetter),
+    (0x1E000, 0x1E006, Wb::Extend),
+    (0x1E008, 0x1E018, Wb::Extend),
+    (0x1E01B, 0x1E021, Wb::Extend),
+    (0x1E023, 0x1E024, Wb::Extend),
+    (0x1E026, 0x1E02A, Wb::Extend),
+    (0x1E030, 0x1E06D, Wb::ALetter),
+    (0x1E08F, 0x1E08F, Wb::Extend),
+    (0x1E100, 0x1E12C, Wb::ALetter),
+    (0x1E130, 0x1E136, Wb::Extend),
+    (0x1E137, 0x1E13D, Wb::ALetter),
+    (0x1E140, 0x1E149, Wb::Numeric),
+    (0x1E14E, 0x1E14E, Wb::ALetter),
+    (0x1E290, 0x1E2AD, Wb::ALetter),
+    (0x1E2AE, 0x1E2AE, Wb::Extend),
+    (0x1E2C0, 0x1E2EB, Wb::ALetter),
+    (0x1E2EC, 0x1E2EF, Wb::Extend),
+    (0x1E2F0, 0x1E2F9, Wb::Numeric),
+    (0x1E4D0, 0x1E4EB, Wb::ALetter),
+    (0x1E4EC, 0x1E4EF, Wb::Extend),
+    (0x1E4F0, 0x1E4F9, Wb::Numeric),
+    (0x1E5D0, 0x1E5ED, Wb::ALetter),
+    (0x1E5EE, 0x1E5EF, Wb::Extend),
+    (0x1E5F0, 0x1E5F0, Wb::ALetter),
+    (0x1E5F1, 0x1E5FA, Wb::Numeric),
+    (0x1E6C0, 0x1E6DE, Wb::ALetter),
+    (0x1E6E0, 0x1E6E2, Wb::ALetter),
+    (0x1E6E3, 0x1E6E3, Wb::Extend),
+    (0x1E6E4, 0x1E6E5, Wb::ALetter),
+    (0x1E6E6, 0x1E6E6, Wb::Extend),
+    (0x1E6E7, 0x1E6ED, Wb::ALetter),
+    (0x1E6EE, 0x1E6EF, Wb::Extend),
+    (0x1E6F0, 0x1E6F4, Wb::ALetter),
+    (0x1E6F5, 0x1E6F5, Wb::Extend),
+    (0x1E6FE, 0x1E6FF, Wb::ALetter),
+    (0x1E7E0, 0x1E7E6, Wb::ALetter),
+    (0x1E7E8, 0x1E7EB, Wb::ALetter),
+    (0x1E7ED, 0x1E7EE, Wb::ALetter),
+    (0x1E7F0, 0x1E7FE, Wb::ALetter),
+    (0x1E800, 0x1E8C4, Wb::ALetter),
+    (0x1E8D0, 0x1E8D6, Wb::Extend),
+    (0x1E900, 0x1E943, Wb::ALetter),
+    (0x1E944, 0x1E94A, Wb::Extend),
+    (0x1E94B, 0x1E94B, Wb::ALetter),
+    (0x1E950, 0x1E959, Wb::Numeric),
+    (0x1EE00, 0x1EE03, Wb::ALetter),
+    (0x1EE05, 0x1EE1F, Wb::ALetter),
+    (0x1EE21, 0x1EE22, Wb::ALetter),
+    (0x1EE24, 0x1EE24, Wb::ALetter),
+    (0x1EE27, 0x1EE27, Wb::ALetter),
+    (0x1EE29, 0x1EE32, Wb::ALetter),
+    (0x1EE34, 0x1EE37, Wb::ALetter),
+    (0x1EE39, 0x1EE39, Wb::ALetter),
+    (0x1EE3B, 0x1EE3B, Wb::ALetter),
+    (0x1EE42, 0x1EE42, Wb::ALetter),
+    (0x1EE47, 0x1EE47, Wb::ALetter),
+    (0x1EE49, 0x1EE49, Wb::ALetter),
+    (0x1EE4B, 0x1EE4B, Wb::ALetter),
+    (0x1EE4D, 0x1EE4F, Wb::ALetter),
+    (0x1EE51, 0x1EE52, Wb::ALetter),
+    (0x1EE54, 0x1EE54, Wb::ALetter),
+    (0x1EE57, 0x1EE57, Wb::ALetter),
+    (0x1EE59, 0x1EE59, Wb::ALetter),
+    (0x1EE5B, 0x1EE5B, Wb::ALetter),
+    (0x1EE5D, 0x1EE5D, Wb::ALetter),
+    (0x1EE5F, 0x1EE5F, Wb::ALetter),
+    (0x1EE61, 0x1EE62, Wb::ALetter),
+    (0x1EE64, 0x1EE64, Wb::ALetter),
+    (0x1EE67, 0x1EE6A, Wb::ALetter),
+    (0x1EE6C, 0x1EE72, Wb::ALetter),
+    (0x1EE74, 0x1EE77, Wb::ALetter),
+    (0x1EE79, 0x1EE7C, Wb::ALetter),
+    (0x1EE7E, 0x1EE7E, Wb::ALetter),
+    (0x1EE80, 0x1EE89, Wb::ALetter),
+    (0x1EE8B, 0x1EE9B, Wb::ALetter),
+    (0x1EEA1, 0x1EEA3, Wb::ALetter),
+    (0x1EEA5, 0x1EEA9, Wb::ALetter),
+    (0x1EEAB, 0x1EEBB, Wb::ALetter),
+    (0x1F130, 0x1F149, Wb::ALetter),
+    (0x1F150, 0x1F169, Wb::ALetter),
+    (0x1F170, 0x1F189, Wb::ALetter),
+    (0x1F1E6, 0x1F1FF, Wb::RegionalIndicator),
+    (0x1F3FB, 0x1F3FF, Wb::Extend),
+    (0x1FBF0, 0x1FBF9, Wb::Numeric),
+    (0xE0001, 0xE0001, Wb::Format),
+    (0xE0020, 0xE007F, Wb::Extend),
+    (0xE0100, 0xE01EF, Wb::Extend),
+];
+
+/// Returns the Word_Break value of a character.
 #[must_use]
 pub fn wb(c: char) -> Wb {
-    let u = c as u32;
-    if u == 0x000D {
-        return Wb::Cr;
-    }
-    if u == 0x000A {
-        return Wb::Lf;
-    }
-    if matches!(u, 0x000B | 0x000C | 0x0085 | 0x2028 | 0x2029) {
-        return Wb::Newline;
-    }
-    if u == 0x200D {
-        return Wb::Zwj;
-    }
-    if u == 0x200C {
-        return Wb::Extend;
-    }
-    if u == 0x0022 {
-        return Wb::DoubleQuote;
-    }
-    if u == 0x0027 {
-        return Wb::SingleQuote;
-    }
-    // ExtendNumLet (e.g. U+005F LOW LINE)
-    if u == 0x005F {
-        return Wb::ExtendNumLet;
-    }
-    // Unicode 17.0 reclassifications: these were Format in older versions
-    // U+06DD ARABIC END OF AYAH: now Word_Break=Numeric
-    if u == 0x06DD {
-        return Wb::Numeric;
-    }
-    // U+070F SYRIAC ABBREVIATION MARK: now Word_Break=ALetter
-    if u == 0x070F {
-        return Wb::ALetter;
-    }
-    // Format: Cf except ZWNJ, ZWJ, and reclassified code points
-    if is_format(u) {
-        return Wb::Format;
-    }
-    if is_extend(u) {
-        return Wb::Extend;
-    }
-    // WSegSpace: space, tab, no-break space, etc.
-    if matches!(u, 0x0020 | 0x0009 | 0x00A0 | 0x1680 | 0x2000..=0x200B | 0x202F | 0x205F | 0x3000) {
-        return Wb::WSegSpace;
-    }
-    // Hebrew_Letter
-    if (0x05D0..=0x05EA).contains(&u)
-        || (0x05EF..=0x05F2).contains(&u)
-        || (0xFB1D..=0xFB4F).contains(&u)
-    {
-        return Wb::HebrewLetter;
-    }
-    // Katakana (Hiragana and Katakana letter ranges; 3031 = VERTICAL KANA REPEAT MARK)
-    // Note: 3099-309A are combining marks caught by is_extend() above.
-    if (0x3031..=0x3035).contains(&u)
-        || (0x30A1..=0x30FA).contains(&u)
-        || (0x30FC..=0x30FE).contains(&u)
-        || (0x3041..=0x3096).contains(&u)
-    {
-        return Wb::Katakana;
-    }
-    // MidLetter (UAX #29): used in AHLetter x MidLetter AHLetter (WB6/WB7)
-    if matches!(
-        u,
-        0x003A | 0x00B7 | 0x0387 | 0x055F | 0x05F4 | 0x2027 | 0xFE13 | 0xFE55 | 0xFF1A
-    ) {
-        return Wb::MidLetter;
-    }
-    // MidNumLet (UAX #29): participates in BOTH letter and numeric mid-word rules
-    if matches!(u, 0x002E | 0x2018 | 0x2019 | 0x2024 | 0xFE52 | 0xFF0E | 0xFF07) {
-        return Wb::MidNumLet;
-    }
-    // MidNum (UAX #29): used only in Numeric x MidNum Numeric (WB11/WB12)
-    if matches!(
-        u,
-        0x002C | 0x037E | 0x0589 | 0x060C | 0x060D | 0x07F8 | 0x2044 | 0xFE10 | 0xFE50
-            | 0xFF0C
-    ) {
-        return Wb::MidNum;
-    }
-    // Numeric: Nd, Nl, No
-    if is_numeric(u) {
-        return Wb::Numeric;
-    }
-    // Regional_Indicator (U+1F1E6..U+1F1FF)
-    if (0x1F1E6..=0x1F1FF).contains(&u) {
-        return Wb::RegionalIndicator;
-    }
-    // ALetter: Lu, Ll, Lt, Lm, Lo (letters)
-    if is_letter(u) {
-        return Wb::ALetter;
-    }
-    Wb::Other
-}
-
-fn is_format(u: u32) -> bool {
-    // Cf except 200C, 200D, and reclassified code points (06DD, 070F)
-    if u == 0x200C || u == 0x200D {
-        return false;
-    }
-    u == 0x00AD
-        || (0x0600..=0x0605).contains(&u)
-        || (0x200E..=0x200F).contains(&u)
-        || (0x202A..=0x202E).contains(&u)
-        || (0x2060..=0x2064).contains(&u)
-        || (0x2066..=0x206F).contains(&u)
-        || (0xFEFF..=0xFEFF).contains(&u)
-}
-
-fn is_extend(u: u32) -> bool {
-    // Mn, Me, Mc (combining) - representative set
-    (0x0300..=0x036F).contains(&u)
-        || (0x0483..=0x0489).contains(&u)
-        || (0x0591..=0x05BD).contains(&u)
-        || (0x0610..=0x061A).contains(&u)
-        || (0x064B..=0x065F).contains(&u)
-        || (0x0670..=0x0670).contains(&u)
-        || (0x06D6..=0x06DC).contains(&u)
-        || (0x06DF..=0x06E4).contains(&u)
-        || (0x06E7..=0x06E8).contains(&u)
-        || (0x06EA..=0x06ED).contains(&u)
-        || (0x0730..=0x074A).contains(&u)
-        || (0x07A6..=0x07B0).contains(&u)
-        || (0x0900..=0x0902).contains(&u)
-        || (0x093A..=0x094D).contains(&u)
-        || (0x0951..=0x0957).contains(&u)
-        || (0x0962..=0x0963).contains(&u)
-        || (0x0981..=0x0983).contains(&u)
-        || (0x09BC..=0x09C4).contains(&u)
-        || (0x09C7..=0x09C8).contains(&u)
-        || (0x09CB..=0x09CD).contains(&u)
-        || (0x09D7..=0x09D7).contains(&u)
-        || (0x09E2..=0x09E3).contains(&u)
-        || (0x0A01..=0x0A03).contains(&u)
-        || (0x0A3C..=0x0A3C).contains(&u)
-        || (0x0A3E..=0x0A42).contains(&u)
-        || (0x0A47..=0x0A48).contains(&u)
-        || (0x0A4B..=0x0A4D).contains(&u)
-        || (0x0A51..=0x0A51).contains(&u)
-        || (0x0A70..=0x0A71).contains(&u)
-        || (0x0A75..=0x0A75).contains(&u)
-        || (0x0A81..=0x0A83).contains(&u)
-        || (0x0ABC..=0x0ACD).contains(&u)
-        || (0x0AE2..=0x0AE3).contains(&u)
-        || (0x0B01..=0x0B03).contains(&u)
-        || (0x0B3C..=0x0B44).contains(&u)
-        || (0x0B47..=0x0B48).contains(&u)
-        || (0x0B4B..=0x0B4D).contains(&u)
-        || (0x0B56..=0x0B57).contains(&u)
-        || (0x0B62..=0x0B63).contains(&u)
-        || (0x0B82..=0x0B82).contains(&u)
-        || (0x0BBE..=0x0BCC).contains(&u)
-        || (0x0BD7..=0x0BD7).contains(&u)
-        || (0x0C00..=0x0C44).contains(&u)
-        || (0x0C46..=0x0C4D).contains(&u)
-        || (0x0C55..=0x0C56).contains(&u)
-        || (0x0C62..=0x0C63).contains(&u)
-        || (0x0C81..=0x0C83).contains(&u)
-        || (0x0CBC..=0x0CCD).contains(&u)
-        || (0x0CD5..=0x0CD6).contains(&u)
-        || (0x0CE2..=0x0CE3).contains(&u)
-        || (0x0D01..=0x0D03).contains(&u)
-        || (0x0D3B..=0x0D3C).contains(&u)
-        || (0x0D3E..=0x0D44).contains(&u)
-        || (0x0D46..=0x0D48).contains(&u)
-        || (0x0D4A..=0x0D4D).contains(&u)
-        || (0x0D57..=0x0D57).contains(&u)
-        || (0x0D62..=0x0D63).contains(&u)
-        || (0x0D82..=0x0D83).contains(&u)
-        || (0x0DCA..=0x0DDF).contains(&u)
-        || (0x0DF2..=0x0DF3).contains(&u)
-        || (0x0E31..=0x0E31).contains(&u)
-        || (0x0E34..=0x0E3A).contains(&u)
-        || (0x0E47..=0x0E4E).contains(&u)
-        || (0x0EB1..=0x0EB1).contains(&u)
-        || (0x0EB4..=0x0EBC).contains(&u)
-        || (0x0EC8..=0x0ECE).contains(&u)
-        || (0x0F18..=0x0F19).contains(&u)
-        || (0x0F35..=0x0F35).contains(&u)
-        || (0x0F37..=0x0F37).contains(&u)
-        || (0x0F39..=0x0F39).contains(&u)
-        || (0x0F3E..=0x0F3F).contains(&u)
-        || (0x0F71..=0x0F84).contains(&u)
-        || (0x0F86..=0x0F87).contains(&u)
-        || (0x0F8D..=0x0FBC).contains(&u)
-        || (0x0FC6..=0x0FC6).contains(&u)
-        || (0x102B..=0x103E).contains(&u)
-        || (0x1056..=0x1059).contains(&u)
-        || (0x105E..=0x1060).contains(&u)
-        || (0x1062..=0x1064).contains(&u)
-        || (0x1067..=0x106D).contains(&u)
-        || (0x1071..=0x1074).contains(&u)
-        || (0x1082..=0x108D).contains(&u)
-        || (0x108F..=0x108F).contains(&u)
-        || (0x109A..=0x109D).contains(&u)
-        || (0x135D..=0x135F).contains(&u)
-        || (0x1712..=0x1714).contains(&u)
-        || (0x1732..=0x1734).contains(&u)
-        || (0x1752..=0x1753).contains(&u)
-        || (0x1772..=0x1773).contains(&u)
-        || (0x17B4..=0x17D3).contains(&u)
-        || (0x17DD..=0x17DD).contains(&u)
-        || (0x180B..=0x180D).contains(&u)
-        || (0x18A9..=0x18A9).contains(&u)
-        || (0x1920..=0x193B).contains(&u)
-        || (0x1A17..=0x1A1B).contains(&u)
-        || (0x1A55..=0x1A72).contains(&u)
-        || (0x1A7F..=0x1A7F).contains(&u)
-        || (0x1AB0..=0x1ABE).contains(&u)
-        || (0x1ABF..=0x1AC0).contains(&u)
-        || (0x1B00..=0x1B04).contains(&u)
-        || (0x1B34..=0x1B44).contains(&u)
-        || (0x1B6B..=0x1B73).contains(&u)
-        || (0x1B80..=0x1B82).contains(&u)
-        || (0x1BA1..=0x1BAD).contains(&u)
-        || (0x1BE6..=0x1BF3).contains(&u)
-        || (0x1C24..=0x1C37).contains(&u)
-        || (0x1CD0..=0x1CE8).contains(&u)
-        || (0x1CED..=0x1CED).contains(&u)
-        || (0x1CF4..=0x1CF9).contains(&u)
-        || (0x1DC0..=0x1DFF).contains(&u)
-        || (0x20D0..=0x20F0).contains(&u)
-        || (0x2CEF..=0x2CF1).contains(&u)
-        || (0x2D7F..=0x2D7F).contains(&u)
-        || (0x2DE0..=0x2DFF).contains(&u)
-        || (0x302A..=0x302F).contains(&u)
-        || (0x3099..=0x309A).contains(&u)
-        || (0xA66F..=0xA672).contains(&u)
-        || (0xA674..=0xA67D).contains(&u)
-        || (0xA69E..=0xA69F).contains(&u)
-        || (0xA6F0..=0xA6F1).contains(&u)
-        || (0xA802..=0xA827).contains(&u)
-        || (0xA82C..=0xA82C).contains(&u)
-        || (0xA880..=0xA8C4).contains(&u)
-        || (0xA8E0..=0xA8F1).contains(&u)
-        || (0xA926..=0xA92D).contains(&u)
-        || (0xA947..=0xA953).contains(&u)
-        || (0xA980..=0xA983).contains(&u)
-        || (0xA9B3..=0xA9C0).contains(&u)
-        || (0xA9E5..=0xA9E5).contains(&u)
-        || (0xAA29..=0xAA36).contains(&u)
-        || (0xAA43..=0xAA43).contains(&u)
-        || (0xAA4C..=0xAA4D).contains(&u)
-        || (0xAA7B..=0xAA7D).contains(&u)
-        || (0xAAB0..=0xAABF).contains(&u)
-        || (0xAAC1..=0xAAC1).contains(&u)
-        || (0xAAEB..=0xAAEF).contains(&u)
-        || (0xAAF5..=0xAAF6).contains(&u)
-        || (0xABE3..=0xABEA).contains(&u)
-        || (0xABEC..=0xABED).contains(&u)
-        || (0xFB1E..=0xFB1E).contains(&u)
-        || (0xFE00..=0xFE0F).contains(&u)
-        || (0xFE20..=0xFE2F).contains(&u)
-        || (0xFF9E..=0xFF9F).contains(&u)
-        // Emoji skin tone modifiers (GC=Sk but Word_Break=Extend)
-        || (0x1F3FB..=0x1F3FF).contains(&u)
-        // Variation selectors supplement
-        || (0xE0100..=0xE01EF).contains(&u)
-}
-
-fn is_numeric(u: u32) -> bool {
-    // Nd, Nl, No
-    (0x0030..=0x0039).contains(&u)
-        || (0x0660..=0x0669).contains(&u)
-        || (0x06F0..=0x06F9).contains(&u)
-        || (0x0966..=0x096F).contains(&u)
-        || (0x09E6..=0x09EF).contains(&u)
-        || (0x0A66..=0x0A6F).contains(&u)
-        || (0x0AE6..=0x0AEF).contains(&u)
-        || (0x0B66..=0x0B6F).contains(&u)
-        || (0x0BE6..=0x0BEF).contains(&u)
-        || (0x0C66..=0x0C6F).contains(&u)
-        || (0x0CE6..=0x0CEF).contains(&u)
-        || (0x0D66..=0x0D6F).contains(&u)
-        || (0x0DE6..=0x0DEF).contains(&u)
-        || (0x0E50..=0x0E59).contains(&u)
-        || (0x0ED0..=0x0ED9).contains(&u)
-        || (0x0F20..=0x0F33).contains(&u)
-        || (0x1040..=0x1049).contains(&u)
-        || (0x1090..=0x1099).contains(&u)
-        || (0x17E0..=0x17E9).contains(&u)
-        || (0x1810..=0x1819).contains(&u)
-        || (0x1946..=0x194F).contains(&u)
-        || (0x19D0..=0x19D9).contains(&u)
-        || (0x1A80..=0x1A99).contains(&u)
-        || (0x1B50..=0x1B59).contains(&u)
-        || (0x1BB0..=0x1BB9).contains(&u)
-        || (0x1C40..=0x1C49).contains(&u)
-        || (0x1C50..=0x1C59).contains(&u)
-        || (0xA620..=0xA629).contains(&u)
-        || (0xA8D0..=0xA8D9).contains(&u)
-        || (0xA900..=0xA909).contains(&u)
-        || (0xA9D0..=0xA9D9).contains(&u)
-        || (0xAA50..=0xAA59).contains(&u)
-        || (0xABF0..=0xABF9).contains(&u)
-        || (0xFF10..=0xFF19).contains(&u)
-}
-
-fn is_letter(u: u32) -> bool {
-    // Lu, Ll, Lt, Lm, Lo (Unicode general category)
-    matches!(u,
-        0x0041..=0x005A | 0x0061..=0x007A  // ASCII
-        | 0x00C0..=0x00D6 | 0x00D8..=0x00F6 | 0x00F8..=0x024F
-        | 0x0250..=0x02AF | 0x0370..=0x0373 | 0x0376..=0x0377
-        | 0x037A..=0x037D | 0x0386..=0x0386 | 0x0388..=0x038A
-        | 0x038C..=0x038C | 0x038E..=0x03A1 | 0x03A3..=0x03CF
-        | 0x03D0..=0x03FF | 0x0400..=0x0484 | 0x0487..=0x052F
-        | 0x0531..=0x0556 | 0x0561..=0x0587 | 0x0589..=0x058A
-        | 0x0591..=0x05BD | 0x05BF..=0x05BF | 0x05C1..=0x05C2
-        | 0x05C4..=0x05C5 | 0x05C7..=0x05C7
-    ) || (0x05D0..=0x05EA).contains(&u)
-    || (0x05F0..=0x05F2).contains(&u)
-    || (0x0610..=0x061A).contains(&u)
-    || (0x0621..=0x063F).contains(&u)
-    || (0x0641..=0x064A).contains(&u)
-    || (0x064B..=0x0657).contains(&u)
-    || (0x0659..=0x065F).contains(&u)
-    || (0x066E..=0x06D3).contains(&u)
-    || (0x06D5..=0x06DC).contains(&u)
-    || (0x06E1..=0x06E8).contains(&u)
-    || (0x06EA..=0x06ED).contains(&u)
-    || (0x06F0..=0x06F9).contains(&u)
-    || (0x06FA..=0x06FC).contains(&u)
-    || (0x06FF..=0x06FF).contains(&u)
-    || (0x0710..=0x074A).contains(&u)
-    || (0x074D..=0x07B1).contains(&u)
-    || (0x07C0..=0x07F5).contains(&u)
-    || (0x07FA..=0x07FA).contains(&u)
-    || (0x0800..=0x082D).contains(&u)
-    || (0x0840..=0x085B).contains(&u)
-    || (0x08A0..=0x08B4).contains(&u)
-    || (0x08B6..=0x08BD).contains(&u)
-    || (0x0900..=0x0977).contains(&u)
-    || (0x0979..=0x097F).contains(&u)
-    || (0x0981..=0x0983).contains(&u)
-    || (0x0985..=0x098C).contains(&u)
-    || (0x098F..=0x0990).contains(&u)
-    || (0x0993..=0x09A8).contains(&u)
-    || (0x09AA..=0x09B0).contains(&u)
-    || (0x09B2..=0x09B2).contains(&u)
-    || (0x09B6..=0x09B9).contains(&u)
-    || (0x09BC..=0x09C4).contains(&u)
-    || (0x09C7..=0x09C8).contains(&u)
-    || (0x09CB..=0x09CE).contains(&u)
-    || (0x09D7..=0x09D7).contains(&u)
-    || (0x09DC..=0x09DD).contains(&u)
-    || (0x09DF..=0x09E3).contains(&u)
-    || (0x09E6..=0x09FB).contains(&u)
-    || (0x0A01..=0x0A03).contains(&u)
-    || (0x0A05..=0x0A0A).contains(&u)
-    || (0x0A0F..=0x0A10).contains(&u)
-    || (0x0A13..=0x0A28).contains(&u)
-    || (0x0A2A..=0x0A30).contains(&u)
-    || (0x0A32..=0x0A33).contains(&u)
-    || (0x0A35..=0x0A36).contains(&u)
-    || (0x0A38..=0x0A39).contains(&u)
-    || (0x0A3C..=0x0A3C).contains(&u)
-    || (0x0A3E..=0x0A42).contains(&u)
-    || (0x0A47..=0x0A48).contains(&u)
-    || (0x0A4B..=0x0A4D).contains(&u)
-    || (0x0A51..=0x0A51).contains(&u)
-    || (0x0A59..=0x0A5C).contains(&u)
-    || (0x0A5E..=0x0A5E).contains(&u)
-    || (0x0A66..=0x0A75).contains(&u)
-    || (0x0A81..=0x0A83).contains(&u)
-    || (0x0A85..=0x0A8D).contains(&u)
-    || (0x0A8F..=0x0A91).contains(&u)
-    || (0x0A93..=0x0AA8).contains(&u)
-    || (0x0AAA..=0x0AB0).contains(&u)
-    || (0x0AB2..=0x0AB3).contains(&u)
-    || (0x0AB5..=0x0AB9).contains(&u)
-    || (0x0ABC..=0x0AC5).contains(&u)
-    || (0x0AC7..=0x0AC9).contains(&u)
-    || (0x0ACB..=0x0ACD).contains(&u)
-    || (0x0AD0..=0x0AD0).contains(&u)
-    || (0x0AE0..=0x0AE3).contains(&u)
-    || (0x0AE6..=0x0AEF).contains(&u)
-    || (0x0AF9..=0x0AFC).contains(&u)
-    || (0x0B01..=0x0B03).contains(&u)
-    || (0x0B05..=0x0B0C).contains(&u)
-    || (0x0B0F..=0x0B10).contains(&u)
-    || (0x0B13..=0x0B28).contains(&u)
-    || (0x0B2A..=0x0B30).contains(&u)
-    || (0x0B32..=0x0B33).contains(&u)
-    || (0x0B35..=0x0B39).contains(&u)
-    || (0x0B3C..=0x0B44).contains(&u)
-    || (0x0B47..=0x0B48).contains(&u)
-    || (0x0B4B..=0x0B4D).contains(&u)
-    || (0x0B56..=0x0B57).contains(&u)
-    || (0x0B5C..=0x0B5D).contains(&u)
-    || (0x0B5F..=0x0B63).contains(&u)
-    || (0x0B66..=0x0B77).contains(&u)
-    || (0x0B82..=0x0B83).contains(&u)
-    || (0x0B85..=0x0B8A).contains(&u)
-    || (0x0B8E..=0x0B90).contains(&u)
-    || (0x0B92..=0x0B95).contains(&u)
-    || (0x0B99..=0x0B9A).contains(&u)
-    || (0x0B9C..=0x0B9C).contains(&u)
-    || (0x0B9E..=0x0B9F).contains(&u)
-    || (0x0BA3..=0x0BA4).contains(&u)
-    || (0x0BA8..=0x0BAA).contains(&u)
-    || (0x0BAE..=0x0BB9).contains(&u)
-    || (0x0BBE..=0x0BC2).contains(&u)
-    || (0x0BC6..=0x0BC8).contains(&u)
-    || (0x0BCA..=0x0BCD).contains(&u)
-    || (0x0BD0..=0x0BD0).contains(&u)
-    || (0x0BD7..=0x0BD7).contains(&u)
-    || (0x0BE6..=0x0BFA).contains(&u)
-    || (0x0C01..=0x0C03).contains(&u)
-    || (0x0C05..=0x0C0C).contains(&u)
-    || (0x0C0E..=0x0C10).contains(&u)
-    || (0x0C12..=0x0C28).contains(&u)
-    || (0x0C2A..=0x0C39).contains(&u)
-    || (0x0C3D..=0x0C44).contains(&u)
-    || (0x0C46..=0x0C48).contains(&u)
-    || (0x0C4A..=0x0C4D).contains(&u)
-    || (0x0C55..=0x0C56).contains(&u)
-    || (0x0C58..=0x0C5A).contains(&u)
-    || (0x0C60..=0x0C63).contains(&u)
-    || (0x0C66..=0x0C6F).contains(&u)
-    || (0x0C78..=0x0C7F).contains(&u)
-    || (0x0C82..=0x0C83).contains(&u)
-    || (0x0C85..=0x0C8C).contains(&u)
-    || (0x0C8E..=0x0C90).contains(&u)
-    || (0x0C92..=0x0CA8).contains(&u)
-    || (0x0CAA..=0x0CB3).contains(&u)
-    || (0x0CB5..=0x0CB9).contains(&u)
-    || (0x0CBC..=0x0CC4).contains(&u)
-    || (0x0CC6..=0x0CC8).contains(&u)
-    || (0x0CCA..=0x0CCD).contains(&u)
-    || (0x0CD5..=0x0CD6).contains(&u)
-    || (0x0CDE..=0x0CDE).contains(&u)
-    || (0x0CE0..=0x0CE3).contains(&u)
-    || (0x0CE6..=0x0CEF).contains(&u)
-    || (0x0CF1..=0x0CF2).contains(&u)
-    || (0x0D02..=0x0D03).contains(&u)
-    || (0x0D05..=0x0D0C).contains(&u)
-    || (0x0D0E..=0x0D10).contains(&u)
-    || (0x0D12..=0x0D3A).contains(&u)
-    || (0x0D3D..=0x0D44).contains(&u)
-    || (0x0D46..=0x0D48).contains(&u)
-    || (0x0D4A..=0x0D4E).contains(&u)
-    || (0x0D57..=0x0D57).contains(&u)
-    || (0x0D60..=0x0D63).contains(&u)
-    || (0x0D66..=0x0D75).contains(&u)
-    || (0x0D79..=0x0D7F).contains(&u)
-    || (0x0D82..=0x0D83).contains(&u)
-    || (0x0D85..=0x0D96).contains(&u)
-    || (0x0D9A..=0x0DB1).contains(&u)
-    || (0x0DB3..=0x0DBB).contains(&u)
-    || (0x0DBD..=0x0DBD).contains(&u)
-    || (0x0DC0..=0x0DC6).contains(&u)
-    || (0x0DCA..=0x0DCA).contains(&u)
-    || (0x0DCF..=0x0DD4).contains(&u)
-    || (0x0DD6..=0x0DD6).contains(&u)
-    || (0x0DD8..=0x0DDF).contains(&u)
-    || (0x0DF2..=0x0DF4).contains(&u)
-    || (0x0E01..=0x0E3A).contains(&u)
-    || (0x0E40..=0x0E4E).contains(&u)
-    || (0x0E50..=0x0E59).contains(&u)
-    || (0x0E81..=0x0E82).contains(&u)
-    || (0x0E84..=0x0E84).contains(&u)
-    || (0x0E87..=0x0E88).contains(&u)
-    || (0x0E8A..=0x0E8A).contains(&u)
-    || (0x0E8D..=0x0E8D).contains(&u)
-    || (0x0E94..=0x0E97).contains(&u)
-    || (0x0E99..=0x0E9F).contains(&u)
-    || (0x0EA1..=0x0EA3).contains(&u)
-    || (0x0EA5..=0x0EA5).contains(&u)
-    || (0x0EA7..=0x0EA7).contains(&u)
-    || (0x0EAA..=0x0EAB).contains(&u)
-    || (0x0EAD..=0x0EB9).contains(&u)
-    || (0x0EBB..=0x0EBD).contains(&u)
-    || (0x0EC0..=0x0EC4).contains(&u)
-    || (0x0EC6..=0x0EC6).contains(&u)
-    || (0x0EC8..=0x0ECD).contains(&u)
-    || (0x0ED0..=0x0ED9).contains(&u)
-    || (0x0EDC..=0x0EDF).contains(&u)
-    || (0x0F00..=0x0F47).contains(&u)
-    || (0x0F49..=0x0F6C).contains(&u)
-    || (0x0F71..=0x0F97).contains(&u)
-    || (0x0F99..=0x0FBC).contains(&u)
-    || (0x0FBE..=0x0FCC).contains(&u)
-    || (0x0FCE..=0x0FD4).contains(&u)
-    || (0x1000..=0x109F).contains(&u)
-    || (0x10A0..=0x10C5).contains(&u)
-    || (0x10C7..=0x10C7).contains(&u)
-    || (0x10CD..=0x10CD).contains(&u)
-    || (0x10D0..=0x10FA).contains(&u)
-    || (0x10FC..=0x1248).contains(&u)
-    || (0x124A..=0x124D).contains(&u)
-    || (0x1250..=0x1256).contains(&u)
-    || (0x1258..=0x1258).contains(&u)
-    || (0x125A..=0x125D).contains(&u)
-    || (0x1260..=0x1288).contains(&u)
-    || (0x128A..=0x128D).contains(&u)
-    || (0x1290..=0x12B0).contains(&u)
-    || (0x12B2..=0x12B5).contains(&u)
-    || (0x12B8..=0x12BE).contains(&u)
-    || (0x12C0..=0x12C0).contains(&u)
-    || (0x12C2..=0x12C5).contains(&u)
-    || (0x12C8..=0x12D6).contains(&u)
-    || (0x12D8..=0x1310).contains(&u)
-    || (0x1312..=0x1315).contains(&u)
-    || (0x1318..=0x135A).contains(&u)
-    || (0x1369..=0x137C).contains(&u)
-    || (0x1380..=0x138F).contains(&u)
-    || (0x13A0..=0x13F5).contains(&u)
-    || (0x13F8..=0x13FD).contains(&u)
-    || (0x1401..=0x166C).contains(&u)
-    || (0x166F..=0x167F).contains(&u)
-    || (0x1681..=0x169A).contains(&u)
-    || (0x16A0..=0x16EA).contains(&u)
-    || (0x16EE..=0x16F8).contains(&u)
-    || (0x1700..=0x1711).contains(&u)
-    || (0x171F..=0x1731).contains(&u)
-    || (0x1734..=0x1736).contains(&u)
-    || (0x1740..=0x1751).contains(&u)
-    || (0x1760..=0x176C).contains(&u)
-    || (0x176E..=0x1770).contains(&u)
-    || (0x1772..=0x1773).contains(&u)
-    || (0x1780..=0x17B3).contains(&u)
-    || (0x17B6..=0x17D3).contains(&u)
-    || (0x17D7..=0x17DC).contains(&u)
-    || (0x17DD..=0x17DD).contains(&u)
-    || (0x17E0..=0x17E9).contains(&u)
-    || (0x180B..=0x180D).contains(&u)
-    || (0x1810..=0x1819).contains(&u)
-    || (0x1820..=0x1878).contains(&u)
-    || (0x1880..=0x18A8).contains(&u)
-    || (0x18AA..=0x18AA).contains(&u)
-    || (0x18B0..=0x18F5).contains(&u)
-    || (0x1900..=0x191E).contains(&u)
-    || (0x1920..=0x192B).contains(&u)
-    || (0x1930..=0x1938).contains(&u)
-    || (0x1946..=0x196D).contains(&u)
-    || (0x1970..=0x1974).contains(&u)
-    || (0x1980..=0x19AB).contains(&u)
-    || (0x19B0..=0x19C9).contains(&u)
-    || (0x19D0..=0x19DA).contains(&u)
-    || (0x1A00..=0x1A16).contains(&u)
-    || (0x1A20..=0x1A54).contains(&u)
-    || (0x1A80..=0x1A89).contains(&u)
-    || (0x1A90..=0x1A99).contains(&u)
-    || (0x1AA0..=0x1AAD).contains(&u)
-    || (0x1B05..=0x1B33).contains(&u)
-    || (0x1B45..=0x1B4B).contains(&u)
-    || (0x1B83..=0x1BA0).contains(&u)
-    || (0x1BAE..=0x1BAF).contains(&u)
-    || (0x1BBA..=0x1BE5).contains(&u)
-    || (0x1C00..=0x1C23).contains(&u)
-    || (0x1C4D..=0x1C4F).contains(&u)
-    || (0x1C5A..=0x1C7D).contains(&u)
-    || (0x1C80..=0x1C88).contains(&u)
-    || (0x1C90..=0x1CBA).contains(&u)
-    || (0x1CBD..=0x1CBF).contains(&u)
-    || (0x1CE9..=0x1CEC).contains(&u)
-    || (0x1CEE..=0x1CF3).contains(&u)
-    || (0x1CF5..=0x1CF6).contains(&u)
-    || (0x1CFA..=0x1CFA).contains(&u)
-    || (0x1D00..=0x1DBF).contains(&u)
-    || (0x1E00..=0x1F15).contains(&u)
-    || (0x1F18..=0x1F1D).contains(&u)
-    || (0x1F20..=0x1F45).contains(&u)
-    || (0x1F48..=0x1F4D).contains(&u)
-    || (0x1F50..=0x1F57).contains(&u)
-    || (0x1F59..=0x1F59).contains(&u)
-    || (0x1F5B..=0x1F5B).contains(&u)
-    || (0x1F5D..=0x1F5D).contains(&u)
-    || (0x1F5F..=0x1F7D).contains(&u)
-    || (0x1F80..=0x1FB4).contains(&u)
-    || (0x1FB6..=0x1FBC).contains(&u)
-    || (0x1FBE..=0x1FBE).contains(&u)
-    || (0x1FC2..=0x1FC4).contains(&u)
-    || (0x1FC6..=0x1FCC).contains(&u)
-    || (0x1FD0..=0x1FD3).contains(&u)
-    || (0x1FD6..=0x1FDB).contains(&u)
-    || (0x1FE0..=0x1FEC).contains(&u)
-    || (0x1FF2..=0x1FF4).contains(&u)
-    || (0x1FF6..=0x1FFC).contains(&u)
-    || (0x2071..=0x2071).contains(&u)
-    || (0x207F..=0x207F).contains(&u)
-    || (0x2090..=0x209C).contains(&u)
-    || (0x2102..=0x2102).contains(&u)
-    || (0x2107..=0x2107).contains(&u)
-    || (0x210A..=0x2113).contains(&u)
-    || (0x2115..=0x2115).contains(&u)
-    || (0x2119..=0x211D).contains(&u)
-    || (0x2124..=0x2124).contains(&u)
-    || (0x2126..=0x2126).contains(&u)
-    || (0x2128..=0x2128).contains(&u)
-    || (0x212A..=0x212D).contains(&u)
-    || (0x212F..=0x2139).contains(&u)
-    || (0x213C..=0x213F).contains(&u)
-    || (0x2145..=0x2149).contains(&u)
-    || (0x214E..=0x214E).contains(&u)
-    || (0x2160..=0x2188).contains(&u)
-    || (0x24B6..=0x24E9).contains(&u)
-    || (0x2C00..=0x2C2E).contains(&u)
-    || (0x2C30..=0x2C5E).contains(&u)
-    || (0x2C60..=0x2CE4).contains(&u)
-    || (0x2CEB..=0x2CEE).contains(&u)
-    || (0x2CF2..=0x2CF3).contains(&u)
-    || (0x2D00..=0x2D25).contains(&u)
-    || (0x2D27..=0x2D27).contains(&u)
-    || (0x2D2D..=0x2D2D).contains(&u)
-    || (0x2D30..=0x2D67).contains(&u)
-    || (0x2D6F..=0x2D70).contains(&u)
-    || (0x2D80..=0x2D96).contains(&u)
-    || (0x2DA0..=0x2DA6).contains(&u)
-    || (0x2DA8..=0x2DAE).contains(&u)
-    || (0x2DB0..=0x2DB6).contains(&u)
-    || (0x2DB8..=0x2DBE).contains(&u)
-    || (0x2DC0..=0x2DC6).contains(&u)
-    || (0x2DC8..=0x2DCE).contains(&u)
-    || (0x2DD0..=0x2DD6).contains(&u)
-    || (0x2DD8..=0x2DDE).contains(&u)
-    || (0x2E2F..=0x2E2F).contains(&u)
-    || (0x3005..=0x3007).contains(&u)
-    || (0x3021..=0x3029).contains(&u)
-    || (0x3031..=0x3035).contains(&u)
-    || (0x3038..=0x303C).contains(&u)
-    || (0x3041..=0x3096).contains(&u)
-    || (0x309D..=0x309F).contains(&u)
-    || (0x30A1..=0x30FA).contains(&u)
-    || (0x30FC..=0x30FF).contains(&u)
-    || (0x3105..=0x312F).contains(&u)
-    || (0x3131..=0x318E).contains(&u)
-    || (0x31A0..=0x31BA).contains(&u)
-    || (0x31F0..=0x31FF).contains(&u)
-    || (0x3400..=0x4DB5).contains(&u)
-    || (0x4E00..=0x9FEF).contains(&u)
-    || (0xA000..=0xA48C).contains(&u)
-    || (0xA4D0..=0xA4FD).contains(&u)
-    || (0xA500..=0xA60C).contains(&u)
-    || (0xA610..=0xA61F).contains(&u)
-    || (0xA62A..=0xA62B).contains(&u)
-    || (0xA640..=0xA66E).contains(&u)
-    || (0xA674..=0xA67B).contains(&u)
-    || (0xA67F..=0xA6EF).contains(&u)
-    || (0xA717..=0xA71F).contains(&u)
-    || (0xA722..=0xA788).contains(&u)
-    || (0xA78B..=0xA7BF).contains(&u)
-    || (0xA7C2..=0xA7C6).contains(&u)
-    || (0xA7F7..=0xA801).contains(&u)
-    || (0xA803..=0xA805).contains(&u)
-    || (0xA807..=0xA80A).contains(&u)
-    || (0xA80C..=0xA822).contains(&u)
-    || (0xA840..=0xA873).contains(&u)
-    || (0xA882..=0xA8B3).contains(&u)
-    || (0xA8F2..=0xA8F7).contains(&u)
-    || (0xA8FB..=0xA8FB).contains(&u)
-    || (0xA8FD..=0xA8FE).contains(&u)
-    || (0xA90A..=0xA925).contains(&u)
-    || (0xA930..=0xA946).contains(&u)
-    || (0xA960..=0xA97C).contains(&u)
-    || (0xA984..=0xA9B2).contains(&u)
-    || (0xA9CF..=0xA9CF).contains(&u)
-    || (0xA9E0..=0xA9E4).contains(&u)
-    || (0xA9E6..=0xA9EF).contains(&u)
-    || (0xA9FA..=0xA9FE).contains(&u)
-    || (0xAA00..=0xAA28).contains(&u)
-    || (0xAA40..=0xAA42).contains(&u)
-    || (0xAA44..=0xAA4B).contains(&u)
-    || (0xAA60..=0xAA76).contains(&u)
-    || (0xAA7A..=0xAA7A).contains(&u)
-    || (0xAA7E..=0xAAAF).contains(&u)
-    || (0xAAB1..=0xAAB1).contains(&u)
-    || (0xAAB5..=0xAAB6).contains(&u)
-    || (0xAAB9..=0xAABD).contains(&u)
-    || (0xAAC0..=0xAAC0).contains(&u)
-    || (0xAAC2..=0xAAC2).contains(&u)
-    || (0xAADB..=0xAADC).contains(&u)
-    || (0xAADD..=0xAADD).contains(&u)
-    || (0xAAE0..=0xAAEA).contains(&u)
-    || (0xAAF2..=0xAAF4).contains(&u)
-    || (0xAB01..=0xAB06).contains(&u)
-    || (0xAB09..=0xAB0E).contains(&u)
-    || (0xAB11..=0xAB16).contains(&u)
-    || (0xAB20..=0xAB26).contains(&u)
-    || (0xAB28..=0xAB2E).contains(&u)
-    || (0xAB30..=0xAB5A).contains(&u)
-    || (0xAB5C..=0xAB69).contains(&u)
-    || (0xAB6B..=0xAB6B).contains(&u)
-    || (0xAB70..=0xABE2).contains(&u)
-    || (0xAC00..=0xD7A3).contains(&u)
-    || (0xD7B0..=0xD7C6).contains(&u)
-    || (0xD7CB..=0xD7FB).contains(&u)
-    || (0xF900..=0xFA6D).contains(&u)
-    || (0xFA70..=0xFAD9).contains(&u)
-    || (0xFB00..=0xFB06).contains(&u)
-    || (0xFB13..=0xFB17).contains(&u)
-    || (0xFB1D..=0xFB1D).contains(&u)
-    || (0xFB1F..=0xFB28).contains(&u)
-    || (0xFB2A..=0xFB36).contains(&u)
-    || (0xFB38..=0xFB3C).contains(&u)
-    || (0xFB3E..=0xFB3E).contains(&u)
-    || (0xFB40..=0xFB41).contains(&u)
-    || (0xFB43..=0xFB44).contains(&u)
-    || (0xFB46..=0xFBB1).contains(&u)
-    || (0xFBD3..=0xFD3D).contains(&u)
-    || (0xFD50..=0xFD8F).contains(&u)
-    || (0xFD92..=0xFDC7).contains(&u)
-    || (0xFDF0..=0xFDFB).contains(&u)
-    || (0xFE70..=0xFE74).contains(&u)
-    || (0xFE76..=0xFEFC).contains(&u)
-    || (0xFF21..=0xFF3A).contains(&u)
-    || (0xFF41..=0xFF5A).contains(&u)
-    || (0xFF66..=0xFFBE).contains(&u)
-    || (0xFFC2..=0xFFC7).contains(&u)
-    || (0xFFCA..=0xFFCF).contains(&u)
-    || (0xFFD2..=0xFFD7).contains(&u)
-    || (0xFFDA..=0xFFDC).contains(&u)
-}
-
-/// Returns true if `c` has the Extended_Pictographic property (emoji-data.txt).
-///
-/// Used for WB3c: ZWJ x Extended_Pictographic.
-#[must_use]
-pub fn is_extended_pictographic(c: char) -> bool {
-    let u = c as u32;
-    matches!(
-        u,
-        0x00A9
-            | 0x00AE
-            | 0x203C
-            | 0x2049
-            | 0x2122
-            | 0x2139
-            | 0x2194..=0x2199
-            | 0x21A9..=0x21AA
-            | 0x231A..=0x231B
-            | 0x2328
-            | 0x2388
-            | 0x23CF
-            | 0x23E9..=0x23F3
-            | 0x23F8..=0x23FA
-            | 0x24C2
-            | 0x25AA..=0x25AB
-            | 0x25B6
-            | 0x25C0
-            | 0x25FB..=0x25FE
-            | 0x2600..=0x2700
-            | 0x2702..=0x27BF
-            | 0x2934..=0x2935
-            | 0x2B05..=0x2B07
-            | 0x2B1B..=0x2B1C
-            | 0x2B50
-            | 0x2B55
-            | 0x3030
-            | 0x303D
-            | 0x3297
-            | 0x3299
-            | 0x1F000..=0x1F0FF
-            | 0x1F10D..=0x1F10F
-            | 0x1F12F
-            | 0x1F16C..=0x1F171
-            | 0x1F17E..=0x1F17F
-            | 0x1F18E
-            | 0x1F191..=0x1F19A
-            | 0x1F1AD..=0x1F1E5
-            | 0x1F201..=0x1F20F
-            | 0x1F21A
-            | 0x1F22F
-            | 0x1F232..=0x1F23A
-            | 0x1F23B..=0x1F23F
-            | 0x1F249..=0x1FFFD
-    )
+    super::lookup(RANGES, c as u32).unwrap_or(Wb::Other)
 }

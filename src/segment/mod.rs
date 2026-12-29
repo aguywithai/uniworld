@@ -9,4 +9,4 @@ mod word;
 
 pub use grapheme::{grapheme_boundaries, grapheme_cluster_boundaries, GraphemeClusterBoundaries};
 pub use sentence::sentence_boundaries;
-pub use word::word_boundaries;
+pub use word::{word_boundaries, word_boundaries_with_dictionary};

@@ -3,6 +3,7 @@
 
 use uniworld::segment::{
     grapheme_boundaries, grapheme_cluster_boundaries, sentence_boundaries, word_boundaries,
+    word_boundaries_with_dictionary,
 };
 
 #[test]
@@ -119,4 +120,31 @@ fn sentence_boundaries_crlf() {
 fn sentence_boundaries_exclamation() {
     let b = sentence_boundaries("Wow! Great.", None);
     assert_eq!(b, [0, 5], "Wow! | Great.");
+}
+
+/// Chinese characters and hiragana are not letters for word breaking: each stands alone.
+/// WordBreakTest.txt has no such case, so it is pinned here.
+#[test]
+fn word_boundaries_chinese_and_hiragana() {
+    assert_eq!(word_boundaries("I like \u{5317}\u{4EAC} food", None), [0, 1, 2, 6, 7, 10, 13, 14]);
+    assert_eq!(word_boundaries("\u{3072}\u{3089}", None), [0, 3]);
+}
+
+#[test]
+fn word_boundaries_flag_after_line_end() {
+    let b = word_boundaries("\n\u{1F1E8}\u{1F1E6}", None);
+    assert_eq!(b, [0, 1], "the two halves of a flag stay together");
+}
+
+/// Thai has no spaces, so its words come from the dictionary.
+#[test]
+fn word_boundaries_with_dictionary_thai_and_chinese() {
+    let text = "a \u{0E20}\u{0E32}\u{0E29}\u{0E32}\u{0E44}\u{0E17}\u{0E22} \u{5317}\u{4EAC}";
+    assert_eq!(word_boundaries_with_dictionary(text), [0, 1, 2, 14, 23, 24, 27]);
+}
+
+/// UAX #29 GB9c: a linker joins two consonants of the same conjunct.
+#[test]
+fn grapheme_indic_conjunct() {
+    assert_eq!(grapheme_boundaries("\u{0915}\u{094D}\u{0937}\u{093F}"), [0]);
 }

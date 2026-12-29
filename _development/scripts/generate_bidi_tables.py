@@ -1,5 +1,5 @@
 """
-Generate Rust bidi lookup tables from UnicodeData.txt and BidiBrackets.txt.
+Generate Rust bidi lookup tables from DerivedBidiClass.txt and BidiBrackets.txt.
 
 Produces src/data/bidi_class.rs with:
 - Bidi_Class enum
@@ -13,6 +13,8 @@ Usage:
 import os
 import re
 from collections import defaultdict
+
+from ucd import ucd_version
 
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -30,19 +32,38 @@ BIDI_CLASSES = [
 ]
 
 
-def parse_unicode_data(path):
-    """Parse UnicodeData.txt and return dict: bidi_class -> list of code points."""
-    class_to_cps = defaultdict(list)
+# Long names, used by the "@missing" lines that give the class of unassigned characters.
+LONG_NAMES = {
+    "Left_To_Right": "L", "Right_To_Left": "R", "Arabic_Letter": "AL",
+    "European_Terminator": "ET",
+}
+
+
+def parse_bidi_class(path):
+    """Parse DerivedBidiClass.txt and return dict: bidi_class -> list of code points.
+
+    Characters without a line of their own take the class of the last "@missing"
+    line that covers them: unassigned characters in Hebrew and Arabic blocks are
+    right to left, for example.
+    """
+    cp_class = {}
     with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#"):
+        lines = f.read().splitlines()
+    for prefix in ("# @missing: ", ""):
+        for line in lines:
+            if not line.startswith(prefix) or (not prefix and line.startswith("#")):
                 continue
-            fields = line.split(";")
-            cp = int(fields[0], 16)
-            name = fields[1]
-            bidi_class = fields[4]
-            class_to_cps[bidi_class].append(cp)
+            fields = line[len(prefix):].split("#")[0].split(";")
+            if len(fields) < 2:
+                continue
+            start, _, end = fields[0].strip().partition("..")
+            value = fields[1].strip()
+            value = LONG_NAMES[value] if prefix else value
+            for cp in range(int(start, 16), int(end or start, 16) + 1):
+                cp_class[cp] = value
+    class_to_cps = defaultdict(list)
+    for cp, value in cp_class.items():
+        class_to_cps[value].append(cp)
     return class_to_cps
 
 
@@ -89,7 +110,7 @@ def generate_rust(class_to_cps, bracket_pairs):
     lines = []
     lines.append("//! Auto-generated Bidi_Class and bracket pair tables.")
     lines.append("//! Do not edit manually.")
-    lines.append("//! Generated from UnicodeData.txt and BidiBrackets.txt (Unicode 17.0).")
+    lines.append(f"//! Generated from DerivedBidiClass.txt and BidiBrackets.txt (Unicode {ucd_version()}).")
     lines.append("")
     lines.append("/// Bidi_Class property values (UAX #9).")
     lines.append("#[derive(Debug, Clone, Copy, PartialEq, Eq)]")
@@ -245,11 +266,11 @@ def generate_rust(class_to_cps, bracket_pairs):
 
 
 def main():
-    udata_path = os.path.join(UCD_DIR, "UnicodeData.txt")
+    udata_path = os.path.join(UCD_DIR, "DerivedBidiClass.txt")
     brackets_path = os.path.join(UCD_DIR, "BidiBrackets.txt")
 
     print(f"Parsing {udata_path} ...")
-    class_to_cps = parse_unicode_data(udata_path)
+    class_to_cps = parse_bidi_class(udata_path)
     total = sum(len(v) for v in class_to_cps.values())
     print(f"  {total} code points across {len(class_to_cps)} bidi classes")
 

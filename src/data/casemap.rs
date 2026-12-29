@@ -1,6 +1,6 @@
 //! Auto-generated Unicode case mapping tables.
 //! Do not edit manually.
-//! Generated from UnicodeData.txt, SpecialCasing.txt, CaseFolding.txt (Unicode 17.0).
+//! Generated from UnicodeData.txt, SpecialCasing.txt, CaseFolding.txt (Unicode 17.0.0).
 //!
 //! Run: python _development/scripts/generate_casemap_tables.py
 

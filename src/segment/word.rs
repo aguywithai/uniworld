@@ -9,7 +9,9 @@
 //!   3. WB4 (Extend/Format/ZWJ transparency): do not break before transparent chars.
 //!   4. For WB5-WB999: resolve prev/prev_prev/next_next by skipping transparent chars.
 
-use crate::data::word_break::{is_extended_pictographic, wb, Wb};
+use crate::data::grapheme_break::is_extended_pictographic;
+use crate::data::word_break::{wb, Wb};
+use crate::linebreak::dictionary::{language_for_codepoint, segment_words};
 
 /// Returns the byte offsets of word boundaries in `s` (start of each word).
 ///
@@ -55,7 +57,7 @@ pub fn word_boundaries(s: &str, _locale: Option<&str>) -> Vec<usize> {
         // WB3a: (Newline|CR|LF) /
         if matches!(prev_raw, Wb::Newline | Wb::Cr | Wb::Lf) {
             out.push(offsets[i]);
-            ri_count = 0;
+            ri_count = u32::from(next_raw == Wb::RegionalIndicator);
             continue;
         }
         // WB3b: / (Newline|CR|LF)
@@ -65,7 +67,7 @@ pub fn word_boundaries(s: &str, _locale: Option<&str>) -> Vec<usize> {
             continue;
         }
         // WB3c: ZWJ x Extended_Pictographic (raw adjacency only)
-        if prev_raw == Wb::Zwj && is_extended_pictographic(chars[i]) {
+        if prev_raw == Wb::Zwj && is_extended_pictographic(chars[i] as u32) {
             continue; // no break
         }
         // WB3d: WSegSpace x WSegSpace (do not break between horizontal whitespace)
@@ -105,6 +107,45 @@ pub fn word_boundaries(s: &str, _locale: Option<&str>) -> Vec<usize> {
             out.push(offsets[i]);
         }
     }
+    out
+}
+
+/// Returns word boundaries like [`word_boundaries`], but finds the words in Thai, Lao,
+/// Khmer and Myanmar text with a dictionary.
+///
+/// Those scripts are written without spaces, and the default rules put a boundary
+/// after every letter. Inside each run of them, the dictionary's boundaries replace
+/// the default ones.
+#[must_use]
+pub fn word_boundaries_with_dictionary(s: &str) -> Vec<usize> {
+    let default = word_boundaries(s, None);
+    let mut out = Vec::with_capacity(default.len());
+    let mut default = default.into_iter().peekable();
+    let mut chars = s.char_indices().peekable();
+    while let Some((start, ch)) = chars.next() {
+        let Some(language) = language_for_codepoint(ch as u32) else {
+            continue;
+        };
+        let mut end = start + ch.len_utf8();
+        while let Some((i, c)) =
+            chars.next_if(|&(_, c)| language_for_codepoint(c as u32) == Some(language))
+        {
+            end = i + c.len_utf8();
+        }
+        while let Some(b) = default.next_if(|&b| b <= start) {
+            out.push(b);
+        }
+        let run = &s[start..end];
+        out.extend(
+            segment_words(run, language)
+                .into_iter()
+                // A word the dictionary lacks must not come apart before a combining mark.
+                .filter(|&b| run[b..].chars().next().is_some_and(|c| !is_transparent(wb(c))))
+                .map(|b| start + b),
+        );
+        while default.next_if(|&b| b < end).is_some() {}
+    }
+    out.extend(default);
     out
 }
 

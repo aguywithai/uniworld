@@ -1,6 +1,6 @@
 //! Auto-generated Line_Break property tables.
 //! Do not edit manually.
-//! Generated from LineBreak.txt and EastAsianWidth.txt (Unicode 17.0).
+//! Generated from LineBreak.txt and EastAsianWidth.txt (Unicode 17.0.0).
 
 /// Line_Break property values (UAX #14).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

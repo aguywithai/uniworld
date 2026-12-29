@@ -12,7 +12,7 @@
 //!   direction, using UAX #9 bidi resolution and grapheme segmentation.
 
 use crate::bidi;
-use crate::segment::{grapheme_boundaries, word_boundaries};
+use crate::segment::{grapheme_boundaries, word_boundaries_with_dictionary};
 
 /// Move the cursor one grapheme cluster to the right (logical order).
 ///
@@ -105,8 +105,8 @@ pub fn select_word(text: &str, current: usize) -> (usize, usize) {
     if text.is_empty() || current > text.len() {
         return (current, current);
     }
-    // `word_boundaries` returns the start byte of each word, always including 0.
-    let mut bounds = word_boundaries(text, None);
+    // `word_boundaries_with_dictionary` returns the start byte of each word, always including 0.
+    let mut bounds = word_boundaries_with_dictionary(text);
     if bounds.is_empty() {
         return (current, current);
     }

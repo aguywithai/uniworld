@@ -26,45 +26,7 @@ pub fn word_boundaries(text: &str) -> Vec<usize> {
 /// and UAX #29 to everything else.
 #[wasm_bindgen]
 pub fn word_boundaries_with_dictionary(text: &str) -> Vec<usize> {
-    use crate::linebreak::dictionary::{language_for_codepoint, segment_words};
-    use std::collections::BTreeSet;
-
-    // Start with UAX #29 boundaries
-    let mut boundaries: BTreeSet<usize> = BTreeSet::new();
-    for b in crate::segment::word_boundaries(text, None) {
-        boundaries.insert(b);
-    }
-
-    // Find runs of SA-script characters and apply dictionary segmentation
-    let chars: Vec<(usize, char)> = text.char_indices().collect();
-    let mut i = 0;
-    while i < chars.len() {
-        let (byte_start, ch) = chars[i];
-        if let Some(lang) = language_for_codepoint(ch as u32) {
-            // Find the end of this SA-script run
-            let mut j = i + 1;
-            while j < chars.len() {
-                let (_, ch2) = chars[j];
-                if language_for_codepoint(ch2 as u32) == Some(lang) {
-                    j += 1;
-                } else {
-                    break;
-                }
-            }
-            let byte_end = if j < chars.len() { chars[j].0 } else { text.len() };
-            let run = &text[byte_start..byte_end];
-            let dict_bounds = segment_words(run, lang);
-            for b in dict_bounds {
-                boundaries.insert(byte_start + b);
-            }
-            boundaries.insert(byte_start);
-            i = j;
-        } else {
-            i += 1;
-        }
-    }
-
-    boundaries.into_iter().collect()
+    crate::segment::word_boundaries_with_dictionary(text)
 }
 
 /// Return sentence boundary byte offsets.

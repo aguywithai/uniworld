@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 from collections import defaultdict
 
+from ucd import ucd_version
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 UCD_DIR = REPO_ROOT / "_development" / "data" / "ucd"
 OUTPUT = REPO_ROOT / "src" / "data" / "grapheme_break.rs"
@@ -30,11 +32,6 @@ OUTPUT = REPO_ROOT / "src" / "data" / "grapheme_break.rs"
 GCB_VALUES = [
     "CR", "LF", "Control", "Extend", "ZWJ", "Regional_Indicator",
     "Prepend", "SpacingMark", "L", "V", "T", "LV", "LVT",
-    "InCB_Consonant",  # mapped to IndicLetter
-    "InCB_Linker",     # mapped to ConjunctLinker
-    # NOTE: InCB_Extend is NOT included - it's a separate property that
-    # should not override GCB values. InCB_Extend characters already have
-    # their correct GCB value (usually Extend) from GraphemeBreakProperty.txt.
 ]
 
 # Map file property names to our Rust enum variant names
@@ -52,8 +49,6 @@ NAME_MAP = {
     "T": "T",
     "LV": "Lv",
     "LVT": "Lvt",
-    "InCB_Consonant": "IndicLetter",
-    "InCB_Linker": "ConjunctLinker",
 }
 
 
@@ -115,7 +110,7 @@ def generate_rust(props, extpict_ranges=None):
     lines = []
     lines.append("//! Auto-generated Grapheme_Cluster_Break property tables.")
     lines.append("//! Do not edit manually.")
-    lines.append("//! Generated from GraphemeBreakProperty.txt (Unicode 17.0).")
+    lines.append(f"//! Generated from GraphemeBreakProperty.txt (Unicode {ucd_version()}).")
     lines.append("//!")
     lines.append("//! Run: python _development/scripts/generate_gcb_tables.py")
     lines.append("")
@@ -154,46 +149,16 @@ def generate_rust(props, extpict_ranges=None):
     lines.append("    Lvt,")
     lines.append("    /// Extended_Pictographic (emoji base for GB11)")
     lines.append("    ExtendedPictographic,")
-    lines.append("    /// Indic consonant letter (for conjunct cluster rules)")
-    lines.append("    IndicLetter,")
-    lines.append("    /// Conjunct linker (Indic virama / invisible stacker)")
-    lines.append("    ConjunctLinker,")
     lines.append("}")
     lines.append("")
 
     # --- Range table ---
-    # Build a per-code-point map first, then compress to ranges.
-    # This ensures InCB_Consonant/InCB_Linker override any conflicting GCB values.
-    #
-    # Step 1: Populate from GCB properties (from GraphemeBreakProperty.txt)
-    # Step 2: Override with InCB_Consonant (-> IndicLetter) and InCB_Linker (-> ConjunctLinker)
-    # Step 3: Compress back to ranges
-
-    # Determine which property names are InCB overrides
-    incb_overrides = {"InCB_Consonant", "InCB_Linker"}
-
-    # First pass: collect all GCB ranges (non-InCB)
+    # Build a per-code-point map, then compress it to ranges.
     cp_map = {}  # code_point -> rust_name
     for prop_name, ranges in props.items():
-        rust_name = NAME_MAP.get(prop_name)
-        if rust_name is None:
-            continue
-        if prop_name in incb_overrides:
-            continue  # Skip InCB overrides for now
         for start, end in ranges:
             for cp in range(start, end + 1):
-                cp_map[cp] = rust_name
-
-    # Second pass: apply InCB overrides (these take precedence)
-    for prop_name in incb_overrides:
-        if prop_name not in props:
-            continue
-        rust_name = NAME_MAP.get(prop_name)
-        if rust_name is None:
-            continue
-        for start, end in props[prop_name]:
-            for cp in range(start, end + 1):
-                cp_map[cp] = rust_name
+                cp_map[cp] = NAME_MAP[prop_name]
 
     # Compress back to ranges
     all_ranges = []
@@ -254,7 +219,7 @@ def generate_rust(props, extpict_ranges=None):
 
     if extpict_ranges:
         # Generate from authoritative emoji-data.txt
-        lines.append(f"    // {len(extpict_ranges)} ranges from emoji-data.txt (Unicode 17.0)")
+        lines.append(f"    // {len(extpict_ranges)} ranges from emoji-data.txt (Unicode {ucd_version()})")
         lines.append("    matches!(u,")
         for i, (start, end) in enumerate(extpict_ranges):
             prefix = "        " if i == 0 else "        | "
@@ -272,49 +237,6 @@ def generate_rust(props, extpict_ranges=None):
     lines.append("")
 
     return "\n".join(lines)
-
-
-def parse_incb_properties(path):
-    """Parse DerivedCoreProperties.txt for InCB (Indic_Conjunct_Break) entries.
-
-    Returns:
-        dict: 'InCB_Consonant' -> list of ranges, 'InCB_Linker' -> list of ranges
-    """
-    props = defaultdict(list)
-
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-
-            # Strip inline comment
-            if "#" in line:
-                line = line[:line.index("#")].strip()
-
-            parts = [p.strip() for p in line.split(";")]
-            if len(parts) < 3:
-                continue
-
-            cp_range = parts[0].strip()
-            prop_name = parts[1].strip()
-            prop_value = parts[2].strip()
-
-            if prop_name != "InCB":
-                continue
-
-            if ".." in cp_range:
-                start, end = cp_range.split("..")
-                start_cp = int(start, 16)
-                end_cp = int(end, 16)
-            else:
-                start_cp = int(cp_range, 16)
-                end_cp = start_cp
-
-            key = f"InCB_{prop_value}"
-            props[key].append((start_cp, end_cp))
-
-    return props
 
 
 def parse_extended_pictographic(path):
@@ -355,7 +277,6 @@ def parse_extended_pictographic(path):
 
 def main():
     gbp_path = UCD_DIR / "GraphemeBreakProperty.txt"
-    dcp_path = UCD_DIR / "DerivedCoreProperties.txt"
     emoji_path = UCD_DIR / "emoji-data.txt"
 
     if not gbp_path.exists():
@@ -367,17 +288,6 @@ def main():
     for name in sorted(props.keys()):
         total_cps = sum(e - s + 1 for s, e in props[name])
         print(f"  {name}: {len(props[name])} ranges, {total_cps} code points")
-
-    # Parse InCB from DerivedCoreProperties.txt if available
-    if dcp_path.exists():
-        print("Parsing DerivedCoreProperties.txt for InCB ...")
-        incb_props = parse_incb_properties(dcp_path)
-        for name in sorted(incb_props.keys()):
-            total_cps = sum(e - s + 1 for s, e in incb_props[name])
-            print(f"  {name}: {len(incb_props[name])} ranges, {total_cps} code points")
-            props[name] = incb_props[name]
-    else:
-        print("WARNING: DerivedCoreProperties.txt not found; InCB data not included.")
 
     # Parse Extended_Pictographic from emoji-data.txt
     extpict_ranges = []

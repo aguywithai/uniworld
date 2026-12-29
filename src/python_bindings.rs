@@ -26,6 +26,13 @@ fn word_boundaries(text: &str, locale: Option<&str>) -> Vec<usize> {
     crate::segment::word_boundaries(text, locale)
 }
 
+/// Return word boundary byte offsets, using a dictionary to find the words in
+/// Thai, Lao, Khmer and Myanmar text.
+#[pyfunction]
+fn word_boundaries_with_dictionary(text: &str) -> Vec<usize> {
+    crate::segment::word_boundaries_with_dictionary(text)
+}
+
 /// Return sentence boundary byte offsets for a string.
 #[pyfunction]
 #[pyo3(signature = (text, locale=None))]
@@ -248,6 +255,7 @@ fn uniworld(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Segmentation
     m.add_function(wrap_pyfunction!(grapheme_boundaries, m)?)?;
     m.add_function(wrap_pyfunction!(word_boundaries, m)?)?;
+    m.add_function(wrap_pyfunction!(word_boundaries_with_dictionary, m)?)?;
     m.add_function(wrap_pyfunction!(sentence_boundaries, m)?)?;
 
     // Normalization

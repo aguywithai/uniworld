@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = "Stop"
 $devDir = Split-Path $PSScriptRoot -Parent
 $outDir = Join-Path $devDir "data\ucd"
-$base = "https://unicode.org/Public/$UcdVersion"
+$base = "https://www.unicode.org/Public/$UcdVersion"
 
 if (-not (Test-Path $outDir)) {
     New-Item -ItemType Directory -Path $outDir -Force | Out-Null
@@ -29,6 +29,7 @@ $files = [ordered]@{
     "UnicodeData.txt"                = "ucd/UnicodeData.txt"
     "CompositionExclusions.txt"      = "ucd/CompositionExclusions.txt"
     "BidiBrackets.txt"               = "ucd/BidiBrackets.txt"
+    "DerivedBidiClass.txt"           = "ucd/extracted/DerivedBidiClass.txt"
     "BidiTest.txt"                   = "ucd/BidiTest.txt"
     "BidiCharacterTest.txt"          = "ucd/BidiCharacterTest.txt"
     "LineBreak.txt"                  = "ucd/LineBreak.txt"

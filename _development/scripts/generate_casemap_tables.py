@@ -17,6 +17,8 @@ import os
 import sys
 from pathlib import Path
 
+from ucd import ucd_version
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 UCD_DIR = REPO_ROOT / "_development" / "data" / "ucd"
 OUTPUT = REPO_ROOT / "src" / "data" / "casemap.rs"
@@ -155,7 +157,7 @@ def generate_rust(simple_lower, simple_upper, simple_title,
     lines = []
     lines.append("//! Auto-generated Unicode case mapping tables.")
     lines.append("//! Do not edit manually.")
-    lines.append("//! Generated from UnicodeData.txt, SpecialCasing.txt, CaseFolding.txt (Unicode 17.0).")
+    lines.append(f"//! Generated from UnicodeData.txt, SpecialCasing.txt, CaseFolding.txt (Unicode {ucd_version()}).")
     lines.append("//!")
     lines.append("//! Run: python _development/scripts/generate_casemap_tables.py")
     lines.append("")

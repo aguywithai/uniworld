@@ -1,6 +1,6 @@
 //! Auto-generated Unicode normalization tables.
 //! Do not edit manually.
-//! Generated from UnicodeData.txt and CompositionExclusions.txt (Unicode 17.0).
+//! Generated from UnicodeData.txt and CompositionExclusions.txt (Unicode 17.0.0).
 //!
 //! Run: python _development/scripts/generate_normalization_tables.py
 
