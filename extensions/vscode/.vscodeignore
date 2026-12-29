@@ -3,6 +3,7 @@
 src/**
 node_modules/**
 tsconfig.json
+test/**
 *.ts
 !out/**/*.js
 !out/**/*.d.ts

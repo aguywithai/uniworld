@@ -2,6 +2,17 @@
 
 All notable changes to the UniWorld VS Code extension will be documented in this file.
 
+## [0.3.0] - Unreleased
+
+### Fixed
+- **Arabic and Hebrew arrow keys**: `uniworld.enableBidiVisualCursor` now follows the order VS Code draws the line in. Before, the cursor jumped on entering a right-to-left string, on lines with two such strings, and on lines starting with one.
+- **Restricted Mode**: the extension now works in folders you have not marked as trusted. VS Code used to switch it off there, so its settings had no effect.
+- **Select word**: works on the last word of a line.
+- If the UniWorld core cannot load, a warning is shown instead of silently using VS Code's behavior.
+
+### Changed
+- Unicode 18.0, with corrected word boundaries and emoji widths.
+
 ## [0.1.0] - 2026-02-10
 
 First stable, feature-complete release. All Phase 1-3 roadmap items done; packaging and marketplace readiness complete.

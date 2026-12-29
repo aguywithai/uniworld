@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import { visualStops } from './visualStops';
 
 // UniWorld WASM module -- loaded lazily on first use
 let uniworld: typeof import('../wasm/uniworld') | null = null;
@@ -36,6 +37,9 @@ function loadWasm(context: vscode.ExtensionContext): typeof import('../wasm/uniw
         wasmLoadFailed = true;
         const msg = err instanceof Error ? err.message : String(err);
         console.error('UniWorld: failed to load WASM module:', msg);
+        void vscode.window.showWarningMessage(
+            `UniWorld could not start, so its cursor and text commands use VS Code's defaults: ${msg}`
+        );
         return null;
     }
 }
@@ -676,105 +680,11 @@ async function deleteByGrapheme(direction: 'left' | 'right'): Promise<void> {
 // ---------------------------------------------------------------------------
 // Visual bidi cursor movement (Phase 3)
 //
-// Uses an index-based visual cursor stop system from the Rust core.
-// The Rust side builds a list of cursor stops in screen-left-to-right order.
-// The visual_cursor_stops WASM function returns a deduplicated list of byte
-// offsets ordered from screen-left to screen-right.  We simply track an
-// INDEX into this list:  Right = index+1, Left = index-1.  No disambiguation,
-// no hints, no back-jumps.
-//
-// Left key  = screen-leftward  (index - 1)
-// Right key = screen-rightward (index + 1)
+// visualStops() lists every cursor position of a line once, from screen left
+// to screen right, the way VS Code draws the line. Right moves one entry
+// forward in that list and Left one entry back. Past either end, the cursor
+// goes to the nearest end of the next or previous line.
 // ---------------------------------------------------------------------------
-
-// Cached stop list and current index for the active line.
-let cachedStops: number[] = [];    // byte offsets, left-to-right
-let cachedStopChars: number[] = []; // corresponding UTF-16 char positions
-let cachedStopLine = -1;
-let cachedStopVersion = -1;
-let currentStopIdx = 0;
-let expectedChar = -1;             // char position we last set
-
-// When we cross to a new line, we record the direction AND which line
-// we are crossing TO.  The next ensureStopCache call uses this to seed
-// the stop index at the correct end (0 for right-crossing, last for
-// left-crossing).  The target-line check prevents stale flags from
-// contaminating unrelated navigations (e.g. after the user clicks
-// somewhere or presses Up/Down).
-let pendingCrossDirection: 'left' | 'right' | null = null;
-let pendingCrossTargetLine = -1;
-
-/**
- * Build (or reuse) the stop list for the given line and locate the
- * cursor's current position in it.
- */
-function ensureStopCache(
-    wasm: any,
-    doc: vscode.TextDocument,
-    lineNum: number,
-    charPos: number
-): void {
-    const text = doc.lineAt(lineNum).text;
-
-    // Rebuild if line, version, or cursor position changed
-    const cacheValid =
-        lineNum === cachedStopLine &&
-        doc.version === cachedStopVersion &&
-        charPos === expectedChar;
-
-    if (cacheValid) {
-        // Still on the same line at the expected position -- clear any
-        // stale crossing flag that might have been left behind.
-        pendingCrossDirection = null;
-        return;
-    }
-
-    // (Re)compute stops for this line
-    const rawStops: number[] = Array.from(wasm.visual_cursor_stops(text));
-    const fullBytes = utf8Encoder.encode(text);
-
-    // Pre-compute the UTF-16 char position for each byte offset
-    const chars: number[] = rawStops.map((b: number) => {
-        if (b === 0) { return 0; }
-        if (b >= fullBytes.length) { return text.length; }
-        return utf8Decoder.decode(fullBytes.slice(0, b)).length;
-    });
-
-    cachedStops = rawStops;
-    cachedStopChars = chars;
-    cachedStopLine = lineNum;
-    cachedStopVersion = doc.version;
-
-    if (pendingCrossDirection !== null && lineNum === pendingCrossTargetLine) {
-        // We just crossed onto this specific line -- seed the index from
-        // the direction we came from, not from the character position.
-        // Right-crossing: start at index 0 (visual left).
-        // Left-crossing:  start at last index (visual right).
-        if (pendingCrossDirection === 'right') {
-            currentStopIdx = 0;
-        } else {
-            currentStopIdx = chars.length - 1;
-        }
-    } else {
-        // Normal case (click, Up/Down, or stale crossing flag):
-        // find the nearest stop for the current char position.
-        currentStopIdx = 0;
-        let bestDist = Math.abs(chars[0] - charPos);
-        for (let i = 1; i < chars.length; i++) {
-            const dist = Math.abs(chars[i] - charPos);
-            if (dist < bestDist) {
-                bestDist = dist;
-                currentStopIdx = i;
-            }
-        }
-    }
-
-    // Always clear the pending state after consuming or discarding it
-    pendingCrossDirection = null;
-    pendingCrossTargetLine = -1;
-
-    expectedChar = chars[currentStopIdx];
-}
 
 function moveCursorVisual(direction: 'left' | 'right'): void {
     const editor = vscode.window.activeTextEditor;
@@ -790,126 +700,28 @@ function moveCursorVisual(direction: 'left' | 'right'): void {
     }
 
     const doc = editor.document;
-    const newSelections: vscode.Selection[] = [];
+    const step = direction === 'right' ? 1 : -1;
+    const stopsOf = (line: number) => visualStops(wasm, doc.lineAt(line).text, doc.languageId);
 
-    for (const sel of editor.selections) {
+    editor.selections = editor.selections.map(sel => {
         const pos = sel.active;
-        const lineText = doc.lineAt(pos.line).text;
-
-        // --- Empty line: cross to adjacent line ---
-        if (lineText.length === 0) {
-            if (direction === 'left' && pos.line > 0) {
-                const targetLine = pos.line - 1;
-                const prevText = doc.lineAt(targetLine).text;
-                let targetChar = prevText.length;
-                if (prevText.length > 0) {
-                    const paraLevel = wasm.bidi_paragraph_level(prevText);
-                    if (paraLevel % 2 === 1) {
-                        targetChar = 0;
-                    }
-                }
-                const p = new vscode.Position(targetLine, targetChar);
-                newSelections.push(new vscode.Selection(p, p));
-                cachedStopLine = -1;
-                pendingCrossDirection = 'left';
-                pendingCrossTargetLine = targetLine;
-            } else if (direction === 'right' && pos.line < doc.lineCount - 1) {
-                const targetLine = pos.line + 1;
-                const nextText = doc.lineAt(targetLine).text;
-                let targetChar = 0;
-                if (nextText.length > 0) {
-                    const paraLevel = wasm.bidi_paragraph_level(nextText);
-                    if (paraLevel % 2 === 1) {
-                        targetChar = nextText.length;
-                    }
-                }
-                const p = new vscode.Position(targetLine, targetChar);
-                newSelections.push(new vscode.Selection(p, p));
-                cachedStopLine = -1;
-                pendingCrossDirection = 'right';
-                pendingCrossTargetLine = targetLine;
-            } else {
-                newSelections.push(new vscode.Selection(pos, pos));
-            }
-            continue;
+        const stops = stopsOf(pos.line);
+        let index = stops.indexOf(pos.character);
+        if (index < 0) {
+            // Inside a grapheme cluster (e.g. after a mouse click): start from the nearest position.
+            index = stops.reduce((best, s, i) =>
+                Math.abs(s - pos.character) < Math.abs(stops[best] - pos.character) ? i : best, 0);
         }
-
-        // --- Build / reuse stop cache for this line ---
-        ensureStopCache(wasm, doc, pos.line, pos.character);
-
-        if (direction === 'right') {
-            if (currentStopIdx < cachedStops.length - 1) {
-                // Normal: advance one visual position to the right
-                currentStopIdx++;
-            } else {
-                // At last stop -> cross to next line
-                if (pos.line < doc.lineCount - 1) {
-                    const targetLine = pos.line + 1;
-                    // Determine visual-left char position for the target line.
-                    // LTR line: visual left = char 0.
-                    // RTL line: visual left = text.length (VS Code renders
-                    //   char 0 at the right for RTL paragraphs).
-                    const nextText = doc.lineAt(targetLine).text;
-                    let targetChar = 0;
-                    if (nextText.length > 0) {
-                        const paraLevel = wasm.bidi_paragraph_level(nextText);
-                        if (paraLevel % 2 === 1) {
-                            targetChar = nextText.length;
-                        }
-                    }
-                    const p = new vscode.Position(targetLine, targetChar);
-                    newSelections.push(new vscode.Selection(p, p));
-                    cachedStopLine = -1;
-                    pendingCrossDirection = 'right';
-                    pendingCrossTargetLine = targetLine;
-                } else {
-                    newSelections.push(new vscode.Selection(pos, pos));
-                }
-                continue;
-            }
-        } else {
-            // direction === 'left'
-            if (currentStopIdx > 0) {
-                // Normal: advance one visual position to the left
-                currentStopIdx--;
-            } else {
-                // At first stop -> cross to prev line
-                if (pos.line > 0) {
-                    const targetLine = pos.line - 1;
-                    // Determine visual-right char position for the target line.
-                    // LTR line: visual right = text.length.
-                    // RTL line: visual right = char 0.
-                    const prevText = doc.lineAt(targetLine).text;
-                    let targetChar = prevText.length;
-                    if (prevText.length > 0) {
-                        const paraLevel = wasm.bidi_paragraph_level(prevText);
-                        if (paraLevel % 2 === 1) {
-                            targetChar = 0;
-                        }
-                    }
-                    const p = new vscode.Position(targetLine, targetChar);
-                    newSelections.push(new vscode.Selection(p, p));
-                    cachedStopLine = -1;
-                    pendingCrossDirection = 'left';
-                    pendingCrossTargetLine = targetLine;
-                } else {
-                    newSelections.push(new vscode.Selection(pos, pos));
-                }
-                continue;
-            }
+        let target = pos;
+        if (stops[index + step] !== undefined) {
+            target = new vscode.Position(pos.line, stops[index + step]);
+        } else if (pos.line + step >= 0 && pos.line + step < doc.lineCount) {
+            const next = stopsOf(pos.line + step);
+            target = new vscode.Position(pos.line + step, step > 0 ? next[0] : next[next.length - 1]);
         }
-
-        // --- Apply the new position ---
-        const newCharIdx = cachedStopChars[currentStopIdx];
-        expectedChar = newCharIdx;
-        const p = new vscode.Position(pos.line, newCharIdx);
-        newSelections.push(new vscode.Selection(p, p));
-    }
-
-    editor.selections = newSelections;
-    if (newSelections.length > 0) {
-        editor.revealRange(newSelections[0]);
-    }
+        return new vscode.Selection(target, target);
+    });
+    editor.revealRange(editor.selections[0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1241,6 +1053,10 @@ function selectWordAtCursor(): void {
         // Get word boundaries with dictionary segmentation for Thai/CJK
         const wordOffsets = Array.from(wasm.word_boundaries_with_dictionary(text));
         const fullBytes = utf8Encoder.encode(text);
+        // The core returns word starts only; close the last word at the end of the line.
+        if (wordOffsets[wordOffsets.length - 1] !== fullBytes.length) {
+            wordOffsets.push(fullBytes.length);
+        }
 
         // Convert cursor char position to byte offset
         const cursorPrefix = text.slice(0, pos.character);

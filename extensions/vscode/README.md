@@ -66,25 +66,20 @@ All settings are under **UniWorld** in VS Code Settings (`Ctrl+,`).
 
 ## Architecture
 
+- Works in Restricted Mode: it only reads the text on screen and never runs workspace code
 - TypeScript extension running in the VS Code extension host
 - Loads the UniWorld WASM module (built from the same Rust core as the library)
-- WASM is loaded lazily on activation; falls back gracefully if unavailable
+- WASM is loaded lazily on activation; if it cannot load, a warning is shown and the arrow and delete keys keep their VS Code behavior
 - No native dependencies; cross-platform via WASM
-- Unicode 17.0 conformant: passes UAX #29 (grapheme/word/sentence), UAX #14 (line break), UAX #9 (bidi), UAX #15 (normalization) conformance test suites (UCD 17.0.0)
+- Unicode 18.0 conformant: passes UAX #29 (grapheme/word/sentence), UAX #14 (line break), UAX #9 (bidi), UAX #15 (normalization) conformance test suites (UCD 18.0.0)
 
 ## Development
 
 From the repo root, build the WASM module:
 
-```powershell
-# Build WASM
-wasm-pack build --target nodejs --features wasm --no-default-features
-
-# Copy to extension
-Copy-Item pkg\uniworld.js extensions\vscode\wasm\
-Copy-Item pkg\uniworld.d.ts extensions\vscode\wasm\
-Copy-Item pkg\uniworld_bg.wasm extensions\vscode\wasm\
-Copy-Item pkg\uniworld_bg.wasm.d.ts extensions\vscode\wasm\
+```bash
+cargo build --release --target wasm32-unknown-unknown --features wasm
+wasm-bindgen target/wasm32-unknown-unknown/release/uniworld.wasm --out-dir extensions/vscode/wasm --target nodejs --typescript
 ```
 
 Then build and test the extension:
@@ -92,7 +87,7 @@ Then build and test the extension:
 ```powershell
 cd extensions/vscode
 npm install
-npm run compile
+npm test
 ```
 
 Press F5 in VS Code to launch the Extension Development Host for testing.

@@ -2,7 +2,7 @@
   "name": "uniworld",
   "displayName": "UniWorld - Unicode Text Tools",
   "description": "Correct Unicode text handling in VS Code: grapheme-aware cursor, display width, bidi visualization, normalization, and more. Powered by UniWorld (Rust/WASM).",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "aguywithai",
   "license": "MIT",
   "repository": {
@@ -29,6 +29,12 @@
   "galleryBanner": {
     "color": "#1a1a2e",
     "theme": "dark"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
   },
   "activationEvents": [
     "onStartupFinished"
@@ -176,6 +182,7 @@
   },
   "scripts": {
     "compile": "tsc -p ./",
+    "test": "tsc -p ./ && node --test test/visualStops.test.js",
     "watch": "tsc -watch -p ./",
     "package": "vsce package",
     "publish:marketplace": "vsce publish"

@@ -119,9 +119,10 @@ exports.line_break_opportunities = line_break_opportunities;
  * @returns {number}
  */
 function move_left(text, current) {
+    const val2 = +current;
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.move_left(ptr0, len0, current);
+    const ret = wasm.move_left(ptr0, len0, val2);
     return ret >>> 0;
 }
 exports.move_left = move_left;
@@ -136,12 +137,14 @@ exports.move_left = move_left;
  * @returns {Uint32Array}
  */
 function move_left_visual(text, current, stop_hint) {
+    const val2 = +current;
+    const val3 = +stop_hint;
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.move_left_visual(ptr0, len0, current, stop_hint);
-    var v2 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    const ret = wasm.move_left_visual(ptr0, len0, val2, val3);
+    var v4 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-    return v2;
+    return v4;
 }
 exports.move_left_visual = move_left_visual;
 
@@ -151,9 +154,10 @@ exports.move_left_visual = move_left_visual;
  * @returns {number}
  */
 function move_right(text, current) {
+    const val2 = +current;
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.move_right(ptr0, len0, current);
+    const ret = wasm.move_right(ptr0, len0, val2);
     return ret >>> 0;
 }
 exports.move_right = move_right;
@@ -168,12 +172,14 @@ exports.move_right = move_right;
  * @returns {Uint32Array}
  */
 function move_right_visual(text, current, stop_hint) {
+    const val2 = +current;
+    const val3 = +stop_hint;
     const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.move_right_visual(ptr0, len0, current, stop_hint);
-    var v2 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    const ret = wasm.move_right_visual(ptr0, len0, val2, val3);
+    var v4 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-    return v2;
+    return v4;
 }
 exports.move_right_visual = move_right_visual;
 
@@ -338,17 +344,18 @@ exports.to_uppercase = to_uppercase;
  * @returns {string}
  */
 function truncate_display_width(text, max_width) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred3_0;
+    let deferred3_1;
     try {
+        const val2 = +max_width;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.truncate_display_width(ptr0, len0, max_width);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
+        const ret = wasm.truncate_display_width(ptr0, len0, val2);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 exports.truncate_display_width = truncate_display_width;
@@ -359,17 +366,18 @@ exports.truncate_display_width = truncate_display_width;
  * @returns {string}
  */
 function truncate_graphemes(text, max_graphemes) {
-    let deferred2_0;
-    let deferred2_1;
+    let deferred3_0;
+    let deferred3_1;
     try {
+        const val2 = +max_graphemes;
         const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.truncate_graphemes(ptr0, len0, max_graphemes);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
+        const ret = wasm.truncate_graphemes(ptr0, len0, val2);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 exports.truncate_graphemes = truncate_graphemes;
@@ -423,18 +431,16 @@ function word_boundaries_with_dictionary(text) {
     return v2;
 }
 exports.word_boundaries_with_dictionary = word_boundaries_with_dictionary;
-
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
         __wbindgen_init_externref_table: function() {
             const table = wasm.__wbindgen_externrefs;
-            const offset = table.grow(4);
             table.set(0, undefined);
-            table.set(offset + 0, undefined);
-            table.set(offset + 1, null);
-            table.set(offset + 2, true);
-            table.set(offset + 3, false);
+            table.set(1024, undefined);
+            table.set(1025, null);
+            table.set(1026, true);
+            table.set(1027, false);
         },
     };
     return {
@@ -455,7 +461,23 @@ function getArrayU8FromWasm0(ptr, len) {
 
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
-    return decodeText(ptr, len);
+    if (len <= 12) {
+        const mem = getUint8ArrayMemory0();
+        const end = ptr + len;
+        let str = '';
+        let i = ptr;
+        for (; i + 4 <= end; i += 4) {
+            const a = mem[i], b = mem[i + 1], c = mem[i + 2], d = mem[i + 3];
+            if ((a | b | c | d) > 0x7F) break;
+            str += String.fromCharCode(a, b, c, d);
+        }
+        for (; i < end; i++) {
+            if (mem[i] > 0x7F) break;
+            str += String.fromCharCode(mem[i]);
+        }
+        if (i === end) return str;
+    }
+    return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
 }
 
 let cachedUint32ArrayMemory0 = null;
@@ -511,10 +533,10 @@ function passStringToWasm0(arg, malloc, realloc) {
     return ptr;
 }
 
-let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 cachedTextDecoder.decode();
-function decodeText(ptr, len) {
-    return cachedTextDecoder.decode(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+function decodeText(bytes) {
+    return cachedTextDecoder.decode(bytes);
 }
 
 const cachedTextEncoder = new TextEncoder();
@@ -535,5 +557,6 @@ let WASM_VECTOR_LEN = 0;
 const wasmPath = `${__dirname}/uniworld_bg.wasm`;
 const wasmBytes = require('fs').readFileSync(wasmPath);
 const wasmModule = new WebAssembly.Module(wasmBytes);
-const wasm = new WebAssembly.Instance(wasmModule, __wbg_get_imports()).exports;
+let wasmInstance = new WebAssembly.Instance(wasmModule, __wbg_get_imports());
+let wasm = wasmInstance.exports;
 wasm.__wbindgen_start();
