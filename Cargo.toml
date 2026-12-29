@@ -13,7 +13,8 @@ readme = "README.md"
 # Python/maturin sdists, WASM npm builds, and VS Code/PowerShell packaging via CI.
 include = [
     "Cargo.toml",
-    "LICENSE",
+    "/LICENSE",
+    "/LICENSE-UNICODE.txt",
     "README.md",
     "CONTRIBUTING.md",
     "src/**",

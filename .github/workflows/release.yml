@@ -167,6 +167,7 @@ jobs:
             --out-dir pkg \
             --target web \
             --typescript
+          cp LICENSE LICENSE-UNICODE.txt README.md pkg/
           export VERSION=$(grep '^version = ' Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')
           node <<'NODE'
           const fs = require("fs");

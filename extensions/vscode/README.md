@@ -121,4 +121,4 @@ UniWorld is an [A Guy With AI](https://aguywithai.world) project by Sean MacNutt
 
 MIT. See [LICENSE](./LICENSE) for details.
 
-Unicode Character Database data is used under the [Unicode License](https://www.unicode.org/license.txt). ICU dictionary data is used under the [ICU License](https://github.com/nickel-org/nickel.rs).
+Unicode Character Database data is used under the [Unicode License](https://www.unicode.org/license.txt). ICU dictionary data is used under the [ICU License](https://github.com/unicode-org/icu/blob/main/LICENSE). Both notices are in LICENSE-UNICODE.txt.

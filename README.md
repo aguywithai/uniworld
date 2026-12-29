@@ -230,7 +230,7 @@ See [CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) for build instructions,
 
 MIT. See [LICENSE](LICENSE).
 
-Unicode Character Database data is used under the [Unicode License](https://www.unicode.org/license.txt). ICU dictionary data is used under the [ICU License](https://github.com/nickel-org/nickel.rs). Both are permissive and compatible with commercial use.
+Unicode Character Database data is used under the [Unicode License](https://www.unicode.org/license.txt). ICU dictionary data is used under the [ICU License](https://github.com/unicode-org/icu/blob/main/LICENSE). Both notices are in [LICENSE-UNICODE.txt](https://github.com/aguywithai/uniworld/blob/main/LICENSE-UNICODE.txt). Both are permissive and compatible with commercial use.
 
 ---
 
