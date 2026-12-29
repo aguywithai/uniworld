@@ -1,6 +1,6 @@
 //! UAX #15 normalization conformance tests using NormalizationTest.txt.
 //! Download: run _development/scripts/download_ucd_tests.ps1 from repo root.
-//! If the file is missing, this test is skipped (passes without running).
+//! Runs only with `cargo test --features conformance`, and fails if the file is missing.
 //!
 //! The test file format: source;NFC;NFD;NFKC;NFKD
 //! Conformance invariants:
@@ -10,6 +10,8 @@
 //!         c5 == toNFD(c4) == toNFD(c5)
 //!   NFKC: c4 == toNFKC(c1) == toNFKC(c2) == toNFKC(c3) == toNFKC(c4) == toNFKC(c5)
 //!   NFKD: c5 == toNFKD(c1) == toNFKD(c2) == toNFKD(c3) == toNFKD(c4) == toNFKD(c5)
+
+#![cfg(feature = "conformance")]
 
 use std::env;
 use std::fs;
@@ -58,12 +60,7 @@ fn normalization_conformance_test() {
     let content = match fs::read_to_string(&path) {
         Ok(c) => c,
         Err(_) => {
-            eprintln!(
-                "Skipping normalization conformance test: {} not found. \
-                 Run _development/scripts/download_ucd_tests.ps1",
-                path
-            );
-            return;
+            panic!("{} not found. Run _development/scripts/download_ucd_tests.ps1 (or .sh) first", path);
         }
     };
 

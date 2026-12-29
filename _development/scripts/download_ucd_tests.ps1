@@ -3,14 +3,14 @@
 #
 # Run from repo root:
 #   .\_development\scripts\download_ucd_tests.ps1
-#   .\_development\scripts\download_ucd_tests.ps1 -UcdVersion "17.0.0" -Force
+#   .\_development\scripts\download_ucd_tests.ps1 -UcdVersion "18.0.0" -Force
 #
 # Update policy: track formal Unicode releases only; skip alpha/beta UCD drops so
 # public users and your test matrix stay aligned. See _development/scripts/STABLE_UCD_UPDATE.md
 
 [CmdletBinding()]
 param(
-    [string] $UcdVersion = "17.0.0",
+    [string] $UcdVersion = "18.0.0",
     [switch] $Force
 )
 

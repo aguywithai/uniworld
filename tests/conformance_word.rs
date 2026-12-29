@@ -1,6 +1,8 @@
 //! UAX #29 word boundary conformance tests using WordBreakTest.txt.
 //! Download: run _development/scripts/download_ucd_tests.ps1 from repo root.
-//! If the file is missing, this test is skipped (passes without running).
+//! Runs only with `cargo test --features conformance`, and fails if the file is missing.
+
+#![cfg(feature = "conformance")]
 
 use std::env;
 use std::fs;
@@ -59,8 +61,7 @@ fn word_conformance_word_break_test() {
     let content = match fs::read_to_string(&path) {
         Ok(c) => c,
         Err(_) => {
-            eprintln!("Skipping word conformance test: {} not found. Run _development/scripts/download_ucd_tests.ps1", path);
-            return;
+            panic!("{} not found. Run _development/scripts/download_ucd_tests.ps1 (or .sh) first", path);
         }
     };
     let mut passed = 0u32;

@@ -1,5 +1,7 @@
 //! UAX #9 bidi conformance tests using BidiCharacterTest.txt and BidiTest.txt.
 
+#![cfg(feature = "conformance")]
+
 use uniworld::bidi::{self, Class};
 
 // ---------------------------------------------------------------------------

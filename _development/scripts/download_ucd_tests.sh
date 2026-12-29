@@ -4,11 +4,11 @@
 #
 # Usage from repo root:
 #   bash _development/scripts/download_ucd_tests.sh
-#   UcdVersion=17.0.0 bash _development/scripts/download_ucd_tests.sh
+#   UcdVersion=18.0.0 bash _development/scripts/download_ucd_tests.sh
 
 set -euo pipefail
 
-UcdVersion="${UcdVersion:-17.0.0}"
+UcdVersion="${UcdVersion:-18.0.0}"
 ScriptDir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DevDir="$(dirname "$ScriptDir")"
 OutDir="${DevDir}/data/ucd"

@@ -1,6 +1,8 @@
 //! UAX #29 sentence boundary conformance tests using SentenceBreakTest.txt.
 //! Download: run _development/scripts/download_ucd_tests.ps1 from repo root.
-//! If the file is missing, this test is skipped (passes without running).
+//! Runs only with `cargo test --features conformance`, and fails if the file is missing.
+
+#![cfg(feature = "conformance")]
 
 use std::env;
 use std::fs;
@@ -62,12 +64,7 @@ fn sentence_conformance_sentence_break_test() {
     let content = match fs::read_to_string(&path) {
         Ok(c) => c,
         Err(_) => {
-            eprintln!(
-                "Skipping sentence conformance test: {} not found. \
-                 Run _development/scripts/download_ucd_tests.ps1",
-                path
-            );
-            return;
+            panic!("{} not found. Run _development/scripts/download_ucd_tests.ps1 (or .sh) first", path);
         }
     };
     let mut passed = 0u32;

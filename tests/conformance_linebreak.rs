@@ -3,6 +3,8 @@
 //! Parses LineBreakTest.txt and validates that our implementation produces
 //! the correct break/no-break decisions for each test case.
 
+#![cfg(feature = "conformance")]
+
 use uniworld::linebreak::{line_break_opportunities, BreakAction};
 
 /// Parse a LineBreakTest.txt line into (code_points, break_positions).

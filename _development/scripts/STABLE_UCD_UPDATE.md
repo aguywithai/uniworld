@@ -2,7 +2,7 @@
 
 ## Unicode standard
 
-- **Use only shipped releases** (e.g. `17.0.0` under `https://unicode.org/Public/<version>/`), not alpha/beta UCD trees.
+- **Use only shipped releases** (e.g. `18.0.0` under `https://unicode.org/Public/<version>/`), not alpha/beta UCD trees.
 - **Rationale:** Beta data changes; conformance counts and property files move. A side project cannot track every draft. Users expect the published standard. When a new version ships (usually September), run the version checklist and release a minor SemVer bump on the library.
 - **Exception:** If the Consortium publishes a **corrigendum** or errata for a release you already ship, treat that as a patch or data refresh for the same major Unicode version, not as a "beta chase."
 
@@ -15,4 +15,4 @@
 
 ## Script
 
-`download_ucd_tests.ps1` defaults to `-UcdVersion "17.0.0"` and writes a flat `_development/data/ucd/` tree so existing Python generators keep the same input paths.
+`download_ucd_tests.ps1` defaults to `-UcdVersion "18.0.0"` and writes a flat `_development/data/ucd/` tree so existing Python generators keep the same input paths.
