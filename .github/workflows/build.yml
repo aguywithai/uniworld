@@ -146,14 +146,17 @@ jobs:
           - { rid: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, file: libuniworld.so }
           - { rid: win-x64, os: windows-latest, target: x86_64-pc-windows-msvc, file: uniworld.dll }
           - { rid: win-arm64, os: windows-latest, target: aarch64-pc-windows-msvc, file: uniworld.dll }
-          - { rid: osx-arm64, os: macos-15-intel, target: aarch64-apple-darwin, file: libuniworld.dylib }
-          - { rid: osx-x64, os: macos-15-intel, target: x86_64-apple-darwin, file: libuniworld.dylib }
+          # Built on Linux with zig, because GitHub's Mac machines are often fully booked. Tested on a Mac below.
+          - { rid: osx-arm64, os: ubuntu-latest, target: aarch64-apple-darwin, zig: true, file: libuniworld.dylib }
+          - { rid: osx-x64, os: ubuntu-latest, target: x86_64-apple-darwin, zig: true, file: libuniworld.dylib }
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - run: cargo build --release --features cffi --target ${{ matrix.target }}
+      - if: matrix.zig
+        run: python3 -m venv "$HOME/zig" && "$HOME/zig/bin/pip" install ziglang==0.17.1 cargo-zigbuild==0.25.1 && echo "$HOME/zig/bin" >> "$GITHUB_PATH"
+      - run: cargo ${{ matrix.zig && 'zigbuild' || 'build' }} --release --features cffi --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.rid }}
