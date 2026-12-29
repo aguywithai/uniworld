@@ -79,13 +79,13 @@ fn normalize_nfkd(text: &str) -> String {
 ///     levels: list[int] (embedding level per character)
 ///     reorder: list[int] (visual order indices)
 #[pyfunction]
-fn bidi_resolve(py: Python<'_>, text: &str) -> PyResult<PyObject> {
+fn bidi_resolve(py: Python<'_>, text: &str) -> PyResult<Py<PyAny>> {
     let info = crate::bidi::resolve(text, None);
     let dict = pyo3::types::PyDict::new(py);
     dict.set_item("paragraph_level", info.paragraph_level)?;
     dict.set_item("levels", info.levels)?;
     dict.set_item("reorder", info.reorder)?;
-    Ok(dict.into())
+    Ok(dict.into_any().unbind())
 }
 
 // ---------------------------------------------------------------------------

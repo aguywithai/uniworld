@@ -33,7 +33,10 @@ The C bindings expose functions like:
 - `unsigned int uniworld_display_width(const char *text);`
 - `unsigned long long uniworld_move_right(const char *text, unsigned long long current);`
 - `unsigned long long uniworld_move_left(const char *text, unsigned long long current);`
+- `unsigned int *uniworld_grapheme_boundaries(const char *text, unsigned int *out_len);`
+- `unsigned int *uniworld_word_boundaries_with_dictionary(const char *text, unsigned int *out_len);`
 - `void uniworld_free_string(char *ptr);`
+- `void uniworld_free_array(unsigned int *ptr, unsigned int len);`
 
 All strings are UTF-8. Returned strings must be freed with `uniworld_free_string`.
 

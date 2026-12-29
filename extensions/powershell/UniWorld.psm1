@@ -29,7 +29,10 @@ function Initialize-UniWorldNative {
     }
 
     # RID-based paths (from CI: extensions/powershell/native/win-x64/uniworld.dll etc.)
-    $rid = if ($onWindows) { 'win-x64' } elseif ($IsMacOS) { 'osx-arm64' } else { 'linux-x64' }
+    # Runtime architecture is not available on the oldest .NET Framework versions, which are x64.
+    $arch = try { [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLower() } catch { 'x64' }
+    $os = if ($onWindows) { 'win' } elseif ($IsMacOS) { 'osx' } else { 'linux' }
+    $rid = "$os-$arch"
     $candidates = @(
         (Join-Path (Join-Path (Join-Path $PSScriptRoot 'native') $rid) $libName),
         (Join-Path (Join-Path $PSScriptRoot 'native') $libName),
@@ -103,7 +106,7 @@ public static class UniWorldInterop
     public static extern IntPtr uniworld_grapheme_boundaries(IntPtr text, out uint outLen);
 
     [DllImport(LIB, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr uniworld_word_boundaries(IntPtr text, out uint outLen);
+    public static extern IntPtr uniworld_word_boundaries_with_dictionary(IntPtr text, out uint outLen);
 
     [DllImport(LIB, CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr uniworld_sentence_boundaries(IntPtr text, out uint outLen);
@@ -290,7 +293,7 @@ function Get-WordBoundaries {
     )
     process {
         if (-not (Initialize-UniWorldNative)) { return }
-        $offsets = Invoke-UniWorldBoundaryFunc -InputText $InputObject -FuncName 'uniworld_word_boundaries'
+        $offsets = Invoke-UniWorldBoundaryFunc -InputText $InputObject -FuncName 'uniworld_word_boundaries_with_dictionary'
         Convert-OffsetsToSegments -Text $InputObject -Offsets $offsets
     }
 }

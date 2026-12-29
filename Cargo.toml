@@ -1,6 +1,6 @@
 [package]
 name = "uniworld"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 description = "Correct Unicode text handling for every script: bidi, line breaking, segmentation, normalization"
 license = "MIT"
@@ -27,7 +27,8 @@ path = "src/lib.rs"
 crate-type = ["lib", "cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.23", features = ["extension-module"], optional = true }
+# abi3: one wheel per platform works on every CPython from 3.9 on.
+pyo3 = { version = "0.30", features = ["abi3-py39"], optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 
 [dev-dependencies]

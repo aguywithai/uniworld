@@ -5,9 +5,9 @@ This guide shows how to use UniWorld from Python via the PyO3 bindings.
 ## 1. Build and install the wheel
 
 Requirements:
-- Rust toolchain (`rustup`, `cargo`)
-- Python 3.8+
-- `maturin` (`pip install maturin`)
+- Python 3.9+
+
+`pip install uniworld` installs a ready-made wheel on Windows, macOS and Linux. To build it yourself you also need the Rust toolchain and `maturin`.
 
 From the repo root:
 
@@ -24,6 +24,14 @@ pip install target/wheels/uniworld-*.whl
 
 ## 2. Basic usage
 
+Boundary and cursor functions count **UTF-8 bytes**, not Python characters. Slice the encoded text:
+
+```python
+data = text.encode("utf-8")
+starts = uw.grapheme_boundaries(text)
+clusters = [data[a:b].decode("utf-8") for a, b in zip(starts, starts[1:] + [len(data)])]
+```
+
 ```python
 import uniworld as uw
 
@@ -32,8 +40,9 @@ text = "Hello, \u0627\u0644\u0639\u0627\u0644\u0645 \U0001f44b"
 # Grapheme cluster boundaries (byte offsets)
 g_breaks = uw.grapheme_boundaries(text)
 
-# Word boundaries
+# Word boundaries (the second form finds Thai, Lao, Khmer and Myanmar words with a dictionary)
 w_breaks = uw.word_boundaries(text)
+w_breaks = uw.word_boundaries_with_dictionary(text)
 
 # Sentence boundaries
 s_breaks = uw.sentence_boundaries(text)
@@ -55,13 +64,13 @@ fold  = uw.case_fold("Stra\u00dfe")
 
 ```python
 # Thai text with no spaces -- UniWorld uses dictionary segmentation
-line = "Thai text example for UniWorld line breaking"
+line = "\u0e20\u0e32\u0e29\u0e32\u0e44\u0e17\u0e22"
 
 # (offset, action) tuples where action is "mandatory" or "allowed"
 breaks = uw.line_break_opportunities_with_dictionary(line)
 
 for offset, action in breaks:
-    print(offset, action, repr(line[:offset]))
+    print(offset, action, line.encode("utf-8")[:offset].decode("utf-8"))
 ```
 
 ## 4. Display width and truncation
@@ -98,7 +107,7 @@ pos = move_left_visual(text, pos)
 
 # Word selection
 start, end = select_word("Hello world", 7)
-word = "Hello world"[start:end]
+word = "Hello world".encode("utf-8")[start:end].decode("utf-8")
 ```
 
 Refer to the Python module's `help(uniworld)` output for the full list of functions.

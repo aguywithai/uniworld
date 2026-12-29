@@ -4,11 +4,11 @@ build-backend = "maturin"
 
 [project]
 name = "uniworld"
-version = "0.2.1"
+version = "0.3.0"
 description = "Correct Unicode text handling for every script"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -23,4 +23,4 @@ keywords = ["unicode", "text", "bidi", "segmentation", "normalization"]
 
 [tool.maturin]
 features = ["python"]
-exclude = ["_development/**", ".cursor/**"]
+exclude = ["_development/**", ".cursor/**", ".github/**", "extensions/**", "pkg/**", ".venv/**", "**/node_modules/**"]

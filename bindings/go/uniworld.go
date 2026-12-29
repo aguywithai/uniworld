@@ -20,6 +20,9 @@ extern char* uniworld_to_lowercase(const char* text);
 extern char* uniworld_to_uppercase(const char* text);
 extern unsigned int uniworld_display_width(const char* text);
 extern void uniworld_free_string(char* ptr);
+extern unsigned int* uniworld_grapheme_boundaries(const char* text, unsigned int* out_len);
+extern unsigned int* uniworld_word_boundaries_with_dictionary(const char* text, unsigned int* out_len);
+extern void uniworld_free_array(unsigned int* ptr, unsigned int len);
 extern unsigned long long uniworld_move_right(const char* text, unsigned long long current);
 extern unsigned long long uniworld_move_left(const char* text, unsigned long long current);
 */
@@ -93,4 +96,34 @@ func MoveLeft(text string, current uint64) uint64 {
 	ctext := C.CString(text)
 	defer C.free(unsafe.Pointer(ctext))
 	return uint64(C.uniworld_move_left(ctext, C.ulonglong(current)))
+}
+
+// GraphemeBoundaries returns the byte offset where each grapheme cluster starts.
+func GraphemeBoundaries(text string) []uint32 {
+	ctext := C.CString(text)
+	defer C.free(unsafe.Pointer(ctext))
+	var n C.uint
+	return takeOffsets(C.uniworld_grapheme_boundaries(ctext, &n), n)
+}
+
+// WordBoundaries returns the byte offset where each word segment starts.
+// Thai, Lao, Khmer and Myanmar words are found with a dictionary.
+func WordBoundaries(text string) []uint32 {
+	ctext := C.CString(text)
+	defer C.free(unsafe.Pointer(ctext))
+	var n C.uint
+	return takeOffsets(C.uniworld_word_boundaries_with_dictionary(ctext, &n), n)
+}
+
+// takeOffsets copies an array owned by the library into Go memory and frees it.
+func takeOffsets(ptr *C.uint, n C.uint) []uint32 {
+	if ptr == nil {
+		return nil
+	}
+	defer C.uniworld_free_array(ptr, n)
+	out := make([]uint32, n)
+	for i, v := range unsafe.Slice(ptr, n) {
+		out[i] = uint32(v)
+	}
+	return out
 }

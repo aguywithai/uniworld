@@ -2,6 +2,29 @@
 
 All notable changes to UniWorld are documented in this file.
 
+## [0.3.0] - Unreleased
+
+### Changed
+
+- Unicode 18.0 data and rules throughout, tested against the official Unicode 18.0 suites.
+- Display width is measured per grapheme cluster: emoji sequences are 2 columns, invisible characters 0.
+- `cursor::select_word` finds Thai, Lao, Khmer and Myanmar words with the dictionary.
+- Python 3.9 or later. One wheel per platform now covers every Python version.
+
+### Added
+
+- `word_boundaries_with_dictionary` in Rust, Python and C; `GraphemeBoundaries` and `WordBoundaries` in Go.
+- Ready-made packages: Python for Windows, macOS and Linux (Intel and ARM); PowerShell for the same systems.
+- The npm package works in Node as well as in browsers.
+- `LICENSE-UNICODE.txt`: the Unicode and ICU notices for the data included in UniWorld.
+
+### Fixed
+
+- Word and sentence boundaries: Chinese characters and hiragana were joined into one word, and thousands of other characters had the wrong class.
+- A flag emoji right after a line break was split by word segmentation.
+- The ICU License link pointed to an unrelated project.
+- The official Unicode suites no longer pass silently when their files are missing.
+
 ## [0.2.1] - 2026-07-13
 
 ### Fixed

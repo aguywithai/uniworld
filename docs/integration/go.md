@@ -24,10 +24,9 @@ On Windows with `uniworld.dll`, you may place the DLL on `PATH` instead.
 
 ## 3. Import the Go wrapper
 
-The Go wrapper lives under `bindings/go/uniworld.go`. You can either:
-
-- Use it as a module in-place, or
-- Copy it into your own project under an appropriate module path.
+```bash
+go get github.com/aguywithai/uniworld/bindings/go
+```
 
 Example module usage:
 
@@ -37,7 +36,7 @@ package main
 import (
     "fmt"
 
-    uw "example.com/uniworld/bindings/go"
+    uw "github.com/aguywithai/uniworld/bindings/go"
 )
 
 func main() {
@@ -63,6 +62,8 @@ The Go wrapper currently exposes:
 - `ToLowercase(text string) string`
 - `ToUppercase(text string) string`
 - `DisplayWidth(text string) uint32`
+- `GraphemeBoundaries(text string) []uint32`
+- `WordBoundaries(text string) []uint32`
 - `MoveRight(text string, current uint64) uint64`
 - `MoveLeft(text string, current uint64) uint64`
 

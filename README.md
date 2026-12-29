@@ -4,7 +4,7 @@
 
 UniWorld is an open-source library, a set of language bindings, and developer tools that implement the Unicode standard's core text algorithms -- all from a single, conformance-tested Rust core. It ships as a library (Rust, Python, JavaScript/WASM, C, Go), a [VS Code extension](extensions/vscode/README.md), and a [PowerShell module](extensions/powershell/README.md).
 
-**[Project website](https://aguywithai.world/opensource/uniworld/)** -- Full documentation, install guides, and the complete UniWorld ecosystem. Short domain [uniworld.world](https://uniworld.world) should redirect to that URL once DNS is configured.
+**[Project website](https://aguywithai.world/opensource/uniworld/)** -- Full documentation, install guides, and the complete UniWorld ecosystem. Short address: [uniworld.world](https://uniworld.world).
 
 ---
 
@@ -30,26 +30,26 @@ The Unicode Consortium publishes the algorithms to handle all of this correctly.
 | **Line breaking** | [UAX #14](https://unicode.org/reports/tr14/) | Rule-based and dictionary-based break opportunities, including Thai, Lao, Khmer, Myanmar (179,081-word dictionary from ICU) |
 | **Text segmentation** | [UAX #29](https://unicode.org/reports/tr29/) | Grapheme cluster, word, and sentence boundaries for cursor movement, backspace, selection |
 | **Normalization** | [UAX #15](https://unicode.org/reports/tr15/) | NFC, NFD, NFKC, NFKD for canonical equivalence and compatibility |
-| **Display width** | [East Asian Width](https://unicode.org/reports/tr11/) | True terminal column count (CJK=2, emoji=2, combining=0) |
+| **Display width** | [East Asian Width](https://unicode.org/reports/tr11/) | True terminal column count (CJK=2, emoji=2, combining marks and invisible characters=0) |
 | **Safe truncation** | -- | Truncate to N display columns without breaking grapheme clusters |
 | **Case mapping** | [Unicode CaseFolding](https://www.unicode.org/reports/tr44/) | Full Unicode upper/lower/title/fold with special casing (Turkish, Lithuanian, Greek final sigma) |
 | **Cursor navigation** | UAX #9 + #29 | Logical and visual cursor movement respecting grapheme clusters and bidi |
 
 ### Conformance
 
-Every algorithm is tested against the official Unicode conformance test suites for **UCD 17.0.0**. Run `cargo test --features conformance`; the harness prints pass totals. Row counts below match the number of test lines in each file except **BidiTest.txt**, which expands each data row across paragraph directions (see printed total).
+Every algorithm is tested against the official Unicode conformance test suites for **UCD 18.0.0**. Run `cargo test --features conformance`; the harness prints pass totals. Row counts below match the number of test lines in each file except **BidiTest.txt**, which expands each data row across paragraph directions (see printed total).
 
-| Test suite | Cases (rows in UCD 17.0.0 files) |
+| Test suite | Cases (rows in UCD 18.0.0 files) |
 |------------|--------------|
 | Bidi (BidiTest.txt) | total printed by tests |
 | Bidi character (BidiCharacterTest.txt) | 91,707 |
-| Line break (LineBreakTest.txt) | 19,338 |
+| Line break (LineBreakTest.txt) | 19,346 |
 | Word segmentation (WordBreakTest.txt) | 1,944 |
-| Grapheme segmentation (GraphemeBreakTest.txt) | 766 |
+| Grapheme segmentation (GraphemeBreakTest.txt) | 853 |
 | Sentence segmentation (SentenceBreakTest.txt) | 512 |
 | Normalization (NormalizationTest.txt) | Full (all 5 parts) |
 
-Unicode 17.0 throughout (UCD 17.0.0 data files).
+Unicode 18.0 throughout (UCD 18.0.0 data files).
 
 ## Get UniWorld
 
@@ -88,9 +88,11 @@ cbindgen --crate uniworld --output uniworld.h
 
 ### Go
 
+Needs the C library, built from this repository:
+
 ```bash
 cargo build --release --features cffi
-cd bindings/go && go test
+go get github.com/aguywithai/uniworld/bindings/go
 ```
 
 [Integration guide](docs/integration/go.md)
@@ -123,7 +125,7 @@ Install-Module UniWorld
 ```rust
 use uniworld::{grapheme_boundaries, display_width, normalize_nfc};
 
-let clusters = grapheme_boundaries("cafe\u{0301}");  // ["c", "a", "f", "e\u{0301}"]
+let starts = grapheme_boundaries("cafe\u{0301}");    // [0, 1, 2, 3]: byte offset of each cluster
 let nfc = normalize_nfc("cafe\u{0301}");              // "cafe" (composed e-acute)
 let width = display_width("Hello");                    // 5
 ```
@@ -132,7 +134,7 @@ let width = display_width("Hello");                    // 5
 ```python
 import uniworld
 
-uniworld.grapheme_boundaries("cafe\u0301")   # ["c", "a", "f", "e\u0301"]
+uniworld.grapheme_boundaries("cafe\u0301")   # [0, 1, 2, 3]: UTF-8 byte offset of each cluster
 uniworld.display_width("Hello")              # 5
 uniworld.display_width("\u4f60\u597d")       # 4 (CJK, width 2 each)
 uniworld.normalize_nfc("cafe\u0301")         # "cafe" (composed)
@@ -170,14 +172,15 @@ One Rust implementation. Every binding shares the same algorithms, the same data
 cargo build
 cargo test
 
-# With conformance tests (requires test data in _development/data/)
+# With the official Unicode test suites (download the files first)
+bash _development/scripts/download_ucd_tests.sh
 cargo test --features conformance
 
 # C FFI (for PowerShell / C / Go)
 cargo build --release --features cffi
 
-# WASM (for VS Code / JavaScript)
-wasm-pack build --release --features wasm --no-default-features
+# npm package (Node, browsers and bundlers), written to pkg/
+bash _development/scripts/build_npm.sh
 
 # VS Code extension
 cd extensions/vscode && npm install && npm run compile
@@ -197,7 +200,7 @@ See the [Unicode Showcase](docs/UniWorld_Unicode_Showcase_TEST_OUTPUT.md) for a 
 
 | Document | Description |
 |----------|-------------|
-| [aguywithai.world/opensource/uniworld](https://aguywithai.world/opensource/uniworld/) | Project website (canonical); [uniworld.world](https://uniworld.world) redirects here when live |
+| [aguywithai.world/opensource/uniworld](https://aguywithai.world/opensource/uniworld/) | Project website; [uniworld.world](https://uniworld.world) redirects here |
 | [VS Code Extension README](extensions/vscode/README.md) | Features, settings, commands, development |
 | [PowerShell Module README](extensions/powershell/README.md) | Cmdlets, pipeline usage, architecture |
 | [Python integration](docs/integration/python.md) | PyO3 binding setup and API |
@@ -218,13 +221,12 @@ extensions/vscode/                 # VS Code extension (TypeScript + WASM)
 extensions/powershell/             # PowerShell module (cmdlets + native FFI)
 bindings/go/                       # Go CGo wrapper
 _development/                      # Dev-only: notes, scripts, working docs
-_publishing/                       # Publishing: marketing, site, outreach
-.github/workflows/                 # CI: cross-platform native library builds
+.github/workflows/                 # Tests, packages for every platform, and releases
 ```
 
 ## Contributing
 
-See [CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) for build instructions, test procedures, and how to submit test cases or dictionary entries.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build instructions, test procedures, and how to submit test cases or dictionary entries.
 
 ## License
 

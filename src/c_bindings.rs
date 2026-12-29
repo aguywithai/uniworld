@@ -234,6 +234,31 @@ pub unsafe extern "C" fn uniworld_word_boundaries(
     offsets_to_array(offsets, &mut *out_len)
 }
 
+/// Get word boundary byte offsets, using a dictionary for Thai, Lao, Khmer and Myanmar.
+/// Returns a heap-allocated u32 array; writes length to `out_len`.
+/// Caller must free with `uniworld_free_array`.
+///
+/// # Safety
+/// `text` must be a valid null-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn uniworld_word_boundaries_with_dictionary(
+    text: *const c_char,
+    out_len: *mut u32,
+) -> *mut u32 {
+    let s = match cstr_to_str(text) {
+        Some(s) => s,
+        None => {
+            if !out_len.is_null() { *out_len = 0; }
+            return std::ptr::null_mut();
+        }
+    };
+    let offsets = crate::segment::word_boundaries_with_dictionary(s);
+    if out_len.is_null() {
+        return std::ptr::null_mut();
+    }
+    offsets_to_array(offsets, &mut *out_len)
+}
+
 /// Get sentence boundary byte offsets (UAX #29).
 /// Returns a heap-allocated u32 array; writes length to `out_len`.
 /// Caller must free with `uniworld_free_array`.
