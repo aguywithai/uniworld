@@ -5,6 +5,10 @@
   "version": "0.3.0",
   "publisher": "aguywithai",
   "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/aguywithai/uniworld/issues"
+  },
+  "qna": "https://github.com/aguywithai/uniworld/issues",
   "repository": {
     "type": "git",
     "url": "https://github.com/aguywithai/uniworld"

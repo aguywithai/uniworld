@@ -21,6 +21,11 @@ classifiers = [
 ]
 keywords = ["unicode", "text", "bidi", "segmentation", "normalization"]
 
+[project.urls]
+Homepage = "https://aguywithai.world/opensource/uniworld/"
+Source = "https://github.com/aguywithai/uniworld"
+Issues = "https://github.com/aguywithai/uniworld/issues"
+
 [tool.maturin]
 features = ["python"]
 exclude = ["_development/**", ".cursor/**", ".github/**", "extensions/**", "pkg/**", ".venv/**", "**/node_modules/**"]
