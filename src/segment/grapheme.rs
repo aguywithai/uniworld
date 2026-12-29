@@ -74,9 +74,7 @@ struct Context {
     after_pictographic: bool,
     /// GB11: the cluster ends in Extended_Pictographic Extend* ZWJ.
     after_pictographic_zwj: bool,
-    /// GB9c: the cluster ends in a consonant and then only InCB Extend or Linker.
-    after_consonant: bool,
-    /// GB9c: as `after_consonant`, with at least one Linker.
+    /// GB9c: the cluster ends in InCB Linker Extend*.
     after_linker: bool,
     /// GB12 and GB13: how many Regional_Indicators end the cluster.
     regional_indicators: usize,
@@ -87,18 +85,11 @@ impl Context {
         self.after_pictographic_zwj = self.after_pictographic && gcb == Gcb::Zwj;
         self.after_pictographic = gcb == Gcb::ExtendedPictographic
             || (self.after_pictographic && gcb == Gcb::Extend);
-        match incb {
-            Some(InCb::Consonant) => {
-                self.after_consonant = true;
-                self.after_linker = false;
-            }
-            Some(InCb::Linker) => self.after_linker = self.after_consonant,
-            Some(InCb::Extend) => {}
-            None => {
-                self.after_consonant = false;
-                self.after_linker = false;
-            }
-        }
+        self.after_linker = match incb {
+            Some(InCb::Linker) => true,
+            Some(InCb::Extend) => self.after_linker,
+            Some(InCb::Consonant) | None => false,
+        };
         if gcb == Gcb::RegionalIndicator {
             self.regional_indicators += 1;
         } else {
@@ -122,7 +113,7 @@ fn break_between(prev: Gcb, next: Gcb, next_incb: Option<InCb>, context: &Contex
         (_, Gcb::Extend | Gcb::Zwj | Gcb::SpacingMark) => false,
         // GB9b: Prepend x
         (Gcb::Prepend, _) => false,
-        // GB9c: Consonant [Extend Linker]* Linker [Extend Linker]* x Consonant
+        // GB9c: InCB Linker Extend* x InCB Consonant
         _ if context.after_linker && next_incb == Some(InCb::Consonant) => false,
         // GB11: Extended_Pictographic Extend* ZWJ x Extended_Pictographic
         (Gcb::Zwj, Gcb::ExtendedPictographic) => !context.after_pictographic_zwj,

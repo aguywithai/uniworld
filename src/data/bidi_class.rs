@@ -1,6 +1,6 @@
 //! Auto-generated Bidi_Class and bracket pair tables.
 //! Do not edit manually.
-//! Generated from DerivedBidiClass.txt and BidiBrackets.txt (Unicode 17.0.0).
+//! Generated from DerivedBidiClass.txt and BidiBrackets.txt (Unicode 18.0.0).
 
 /// Bidi_Class property values (UAX #9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +31,7 @@ pub enum BidiClass {
     PDI,
 }
 
-/// Range table: (start, end, BidiClass). 763 entries.
+/// Range table: (start, end, BidiClass). 766 entries.
 /// Characters not in this table default to BidiClass::L.
 const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x0000, 0x0008, BidiClass::BN),
@@ -98,8 +98,8 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x05C3, 0x05C3, BidiClass::R),
     (0x05C4, 0x05C5, BidiClass::NSM),
     (0x05C6, 0x05C6, BidiClass::R),
-    (0x05C7, 0x05C7, BidiClass::NSM),
-    (0x05C8, 0x05FF, BidiClass::R),
+    (0x05C7, 0x05C9, BidiClass::NSM),
+    (0x05CA, 0x05FF, BidiClass::R),
     (0x0600, 0x0605, BidiClass::AN),
     (0x0606, 0x0607, BidiClass::ON),
     (0x0608, 0x0608, BidiClass::AL),
@@ -194,7 +194,7 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x0B3F, 0x0B3F, BidiClass::NSM),
     (0x0B41, 0x0B44, BidiClass::NSM),
     (0x0B4D, 0x0B4D, BidiClass::NSM),
-    (0x0B55, 0x0B56, BidiClass::NSM),
+    (0x0B53, 0x0B56, BidiClass::NSM),
     (0x0B62, 0x0B63, BidiClass::NSM),
     (0x0B82, 0x0B82, BidiClass::NSM),
     (0x0BC0, 0x0BC0, BidiClass::NSM),
@@ -291,13 +291,10 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x1A65, 0x1A6C, BidiClass::NSM),
     (0x1A73, 0x1A7C, BidiClass::NSM),
     (0x1A7F, 0x1A7F, BidiClass::NSM),
-    (0x1AB0, 0x1ADD, BidiClass::NSM),
-    (0x1AE0, 0x1AEB, BidiClass::NSM),
+    (0x1AB0, 0x1AF0, BidiClass::NSM),
     (0x1B00, 0x1B03, BidiClass::NSM),
     (0x1B34, 0x1B34, BidiClass::NSM),
-    (0x1B36, 0x1B3A, BidiClass::NSM),
-    (0x1B3C, 0x1B3C, BidiClass::NSM),
-    (0x1B42, 0x1B42, BidiClass::NSM),
+    (0x1B36, 0x1B39, BidiClass::NSM),
     (0x1B6B, 0x1B73, BidiClass::NSM),
     (0x1B80, 0x1B81, BidiClass::NSM),
     (0x1BA2, 0x1BA5, BidiClass::NSM),
@@ -351,7 +348,7 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x207C, 0x207E, BidiClass::ON),
     (0x2080, 0x2089, BidiClass::EN),
     (0x208A, 0x208B, BidiClass::ES),
-    (0x208C, 0x208E, BidiClass::ON),
+    (0x208C, 0x208F, BidiClass::ON),
     (0x20A0, 0x20CF, BidiClass::ET),
     (0x20D0, 0x20F0, BidiClass::NSM),
     (0x2100, 0x2101, BidiClass::ON),
@@ -388,6 +385,7 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x2D7F, 0x2D7F, BidiClass::NSM),
     (0x2DE0, 0x2DFF, BidiClass::NSM),
     (0x2E00, 0x2E5D, BidiClass::ON),
+    (0x2E60, 0x2E63, BidiClass::ON),
     (0x2E80, 0x2E99, BidiClass::ON),
     (0x2E9B, 0x2EF3, BidiClass::ON),
     (0x2F00, 0x2FD5, BidiClass::ON),
@@ -552,10 +550,11 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x10E7F, 0x10EAA, BidiClass::R),
     (0x10EAB, 0x10EAC, BidiClass::NSM),
     (0x10EAD, 0x10EBF, BidiClass::R),
-    (0x10EC0, 0x10ECF, BidiClass::AL),
+    (0x10EC0, 0x10ECA, BidiClass::AL),
+    (0x10ECB, 0x10ECF, BidiClass::NSM),
     (0x10ED0, 0x10ED8, BidiClass::ON),
-    (0x10ED9, 0x10EF9, BidiClass::AL),
-    (0x10EFA, 0x10EFF, BidiClass::NSM),
+    (0x10ED9, 0x10EEF, BidiClass::AL),
+    (0x10EF0, 0x10EFF, BidiClass::NSM),
     (0x10F00, 0x10F2F, BidiClass::R),
     (0x10F30, 0x10F45, BidiClass::AL),
     (0x10F46, 0x10F50, BidiClass::NSM),
@@ -655,6 +654,7 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x11D90, 0x11D91, BidiClass::NSM),
     (0x11D95, 0x11D95, BidiClass::NSM),
     (0x11D97, 0x11D97, BidiClass::NSM),
+    (0x11DF0, 0x11DF0, BidiClass::NSM),
     (0x11EF3, 0x11EF4, BidiClass::NSM),
     (0x11F00, 0x11F01, BidiClass::NSM),
     (0x11F36, 0x11F3A, BidiClass::NSM),
@@ -681,9 +681,11 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x1CCFA, 0x1CCFC, BidiClass::ON),
     (0x1CD00, 0x1CEB3, BidiClass::ON),
     (0x1CEBA, 0x1CED0, BidiClass::ON),
-    (0x1CEE0, 0x1CEF0, BidiClass::ON),
+    (0x1CED2, 0x1CED4, BidiClass::ON),
+    (0x1CEDD, 0x1CEFD, BidiClass::ON),
     (0x1CF00, 0x1CF2D, BidiClass::NSM),
     (0x1CF30, 0x1CF46, BidiClass::NSM),
+    (0x1D127, 0x1D128, BidiClass::NSM),
     (0x1D167, 0x1D169, BidiClass::NSM),
     (0x1D173, 0x1D17A, BidiClass::BN),
     (0x1D17B, 0x1D182, BidiClass::NSM),
@@ -693,6 +695,7 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x1D200, 0x1D241, BidiClass::ON),
     (0x1D242, 0x1D244, BidiClass::NSM),
     (0x1D245, 0x1D245, BidiClass::ON),
+    (0x1D25B, 0x1D25C, BidiClass::NSM),
     (0x1D300, 0x1D356, BidiClass::ON),
     (0x1D6C1, 0x1D6C1, BidiClass::ON),
     (0x1D6DB, 0x1D6DB, BidiClass::ON),
@@ -711,6 +714,7 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x1DA84, 0x1DA84, BidiClass::NSM),
     (0x1DA9B, 0x1DA9F, BidiClass::NSM),
     (0x1DAA1, 0x1DAAF, BidiClass::NSM),
+    (0x1DB00, 0x1DB1C, BidiClass::ON),
     (0x1E000, 0x1E006, BidiClass::NSM),
     (0x1E008, 0x1E018, BidiClass::NSM),
     (0x1E01B, 0x1E021, BidiClass::NSM),
@@ -752,13 +756,13 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x1F16A, 0x1F16F, BidiClass::ON),
     (0x1F1AD, 0x1F1AD, BidiClass::ON),
     (0x1F260, 0x1F265, BidiClass::ON),
-    (0x1F300, 0x1F6D8, BidiClass::ON),
+    (0x1F300, 0x1F6D9, BidiClass::ON),
     (0x1F6DC, 0x1F6EC, BidiClass::ON),
     (0x1F6F0, 0x1F6FC, BidiClass::ON),
     (0x1F700, 0x1F7D9, BidiClass::ON),
+    (0x1F7DB, 0x1F7DB, BidiClass::ON),
     (0x1F7E0, 0x1F7EB, BidiClass::ON),
-    (0x1F7F0, 0x1F7F0, BidiClass::ON),
-    (0x1F800, 0x1F80B, BidiClass::ON),
+    (0x1F7F0, 0x1F80B, BidiClass::ON),
     (0x1F810, 0x1F847, BidiClass::ON),
     (0x1F850, 0x1F859, BidiClass::ON),
     (0x1F860, 0x1F887, BidiClass::ON),
@@ -769,12 +773,11 @@ const BIDI_CLASS_RANGES: &[(u32, u32, BidiClass)] = &[
     (0x1F900, 0x1FA57, BidiClass::ON),
     (0x1FA60, 0x1FA6D, BidiClass::ON),
     (0x1FA70, 0x1FA7C, BidiClass::ON),
-    (0x1FA80, 0x1FA8A, BidiClass::ON),
-    (0x1FA8E, 0x1FAC6, BidiClass::ON),
+    (0x1FA80, 0x1FAC6, BidiClass::ON),
     (0x1FAC8, 0x1FAC8, BidiClass::ON),
-    (0x1FACD, 0x1FADC, BidiClass::ON),
-    (0x1FADF, 0x1FAEA, BidiClass::ON),
-    (0x1FAEF, 0x1FAF8, BidiClass::ON),
+    (0x1FACC, 0x1FADD, BidiClass::ON),
+    (0x1FADF, 0x1FAEB, BidiClass::ON),
+    (0x1FAEF, 0x1FAFA, BidiClass::ON),
     (0x1FB00, 0x1FB92, BidiClass::ON),
     (0x1FB94, 0x1FBEF, BidiClass::ON),
     (0x1FBF0, 0x1FBF9, BidiClass::EN),
@@ -818,7 +821,7 @@ pub fn bidi_class(cp: u32) -> BidiClass {
     BidiClass::L
 }
 
-/// Opening bracket -> closing bracket mapping (64 pairs).
+/// Opening bracket -> closing bracket mapping (65 pairs).
 const BRACKET_PAIRS: &[(u32, u32)] = &[
     (0x0028, 0x0029),
     (0x005B, 0x005D),
@@ -867,6 +870,7 @@ const BRACKET_PAIRS: &[(u32, u32)] = &[
     (0x2E57, 0x2E58),
     (0x2E59, 0x2E5A),
     (0x2E5B, 0x2E5C),
+    (0x2E62, 0x2E63),
     (0x3008, 0x3009),
     (0x300A, 0x300B),
     (0x300C, 0x300D),
@@ -953,6 +957,7 @@ const CLOSING_BRACKETS: &[(u32, u32)] = &[
     (0x2E58, 0x2E58),
     (0x2E5A, 0x2E5A),
     (0x2E5C, 0x2E5C),
+    (0x2E63, 0x2E63),
     (0x3009, 0x3009),
     (0x300B, 0x300B),
     (0x300D, 0x300D),
@@ -990,7 +995,7 @@ pub fn is_closing_bracket(cp: u32) -> bool {
     false
 }
 
-/// Closing bracket -> opening bracket mapping (64 pairs).
+/// Closing bracket -> opening bracket mapping (65 pairs).
 const CLOSE_TO_OPEN: &[(u32, u32)] = &[
     (0x0029, 0x0028),
     (0x005D, 0x005B),
@@ -1039,6 +1044,7 @@ const CLOSE_TO_OPEN: &[(u32, u32)] = &[
     (0x2E58, 0x2E57),
     (0x2E5A, 0x2E59),
     (0x2E5C, 0x2E5B),
+    (0x2E63, 0x2E62),
     (0x3009, 0x3008),
     (0x300B, 0x300A),
     (0x300D, 0x300C),

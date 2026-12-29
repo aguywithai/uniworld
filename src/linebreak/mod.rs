@@ -1,4 +1,4 @@
-//! UAX #14: Unicode Line Breaking Algorithm (Unicode 17.0).
+//! UAX #14: Unicode Line Breaking Algorithm (Unicode 18.0).
 //!
 //! Determines permissible line break opportunities in Unicode text.
 //! Implements all non-tailorable rules (LB1-LB9, LB10) and tailorable
@@ -218,14 +218,10 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
             continue;
         }
 
-        // LB12a: [^SP BA HY HH] x GL
-        // HH is excepted because, like BA and HY, it is a "break after" class.
-        if ea == Lb::GL {
-            if eb != Lb::SP && eb != Lb::BA && eb != Lb::HY && eb != Lb::HH {
-                breaks[byte_pos] = BreakAction::Prohibited;
-
-                continue;
-            }
+        // LB12a: [^SP HY HH] x GL
+        if ea == Lb::GL && !matches!(eb, Lb::SP | Lb::HY | Lb::HH) {
+            breaks[byte_pos] = BreakAction::Prohibited;
+            continue;
         }
 
         // LB13: x CL, x CP, x EX, x SY  (IS moved to LB15.3/15.4)
@@ -297,7 +293,7 @@ pub fn line_break_opportunities(text: &str) -> Vec<BreakAction> {
             continue;
         }
 
-        // LB19: Context-sensitive quotation mark rules (Unicode 17.0).
+        // LB19: Context-sensitive quotation mark rules (Unicode 18.0).
         // 19.01: x QUmPi  (don't break before QU that is NOT Pi)
         if ea == Lb::QU && !is_initial_quote(cps[i + 1]) {
             breaks[byte_pos] = BreakAction::Prohibited;

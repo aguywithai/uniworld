@@ -1,6 +1,6 @@
 //! Auto-generated Grapheme_Cluster_Break property tables.
 //! Do not edit manually.
-//! Generated from GraphemeBreakProperty.txt (Unicode 17.0.0).
+//! Generated from GraphemeBreakProperty.txt (Unicode 18.0.0).
 //!
 //! Run: python _development/scripts/generate_gcb_tables.py
 
@@ -39,7 +39,7 @@ pub enum Gcb {
     ExtendedPictographic,
 }
 
-/// GCB range table: (start_cp, end_cp, Gcb). 1386 entries.
+/// GCB range table: (start_cp, end_cp, Gcb). 1392 entries.
 /// Sorted by start_cp for binary search.
 const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x0000, 0x0009, Gcb::Control),
@@ -55,7 +55,7 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x05BF, 0x05BF, Gcb::Extend),
     (0x05C1, 0x05C2, Gcb::Extend),
     (0x05C4, 0x05C5, Gcb::Extend),
-    (0x05C7, 0x05C7, Gcb::Extend),
+    (0x05C7, 0x05C9, Gcb::Extend),
     (0x0600, 0x0605, Gcb::Prepend),
     (0x0610, 0x061A, Gcb::Extend),
     (0x061C, 0x061C, Gcb::Control),
@@ -135,7 +135,7 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x0B47, 0x0B48, Gcb::SpacingMark),
     (0x0B4B, 0x0B4C, Gcb::SpacingMark),
     (0x0B4D, 0x0B4D, Gcb::Extend),
-    (0x0B55, 0x0B57, Gcb::Extend),
+    (0x0B53, 0x0B57, Gcb::Extend),
     (0x0B62, 0x0B63, Gcb::Extend),
     (0x0B82, 0x0B82, Gcb::Extend),
     (0x0BBE, 0x0BBE, Gcb::Extend),
@@ -268,8 +268,7 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x1A6D, 0x1A72, Gcb::SpacingMark),
     (0x1A73, 0x1A7C, Gcb::Extend),
     (0x1A7F, 0x1A7F, Gcb::Extend),
-    (0x1AB0, 0x1ADD, Gcb::Extend),
-    (0x1AE0, 0x1AEB, Gcb::Extend),
+    (0x1AB0, 0x1AF0, Gcb::Extend),
     (0x1B00, 0x1B03, Gcb::Extend),
     (0x1B04, 0x1B04, Gcb::SpacingMark),
     (0x1B34, 0x1B3D, Gcb::Extend),
@@ -1189,7 +1188,8 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x10D24, 0x10D27, Gcb::Extend),
     (0x10D69, 0x10D6D, Gcb::Extend),
     (0x10EAB, 0x10EAC, Gcb::Extend),
-    (0x10EFA, 0x10EFF, Gcb::Extend),
+    (0x10ECB, 0x10ECF, Gcb::Extend),
+    (0x10EF0, 0x10EFF, Gcb::Extend),
     (0x10F46, 0x10F50, Gcb::Extend),
     (0x10F82, 0x10F85, Gcb::Extend),
     (0x11000, 0x11000, Gcb::SpacingMark),
@@ -1362,6 +1362,7 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x11D95, 0x11D95, Gcb::Extend),
     (0x11D96, 0x11D96, Gcb::SpacingMark),
     (0x11D97, 0x11D97, Gcb::Extend),
+    (0x11DF0, 0x11DF0, Gcb::Extend),
     (0x11EF3, 0x11EF4, Gcb::Extend),
     (0x11EF5, 0x11EF6, Gcb::SpacingMark),
     (0x11F00, 0x11F01, Gcb::Extend),
@@ -1391,6 +1392,7 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x1BCA0, 0x1BCA3, Gcb::Control),
     (0x1CF00, 0x1CF2D, Gcb::Extend),
     (0x1CF30, 0x1CF46, Gcb::Extend),
+    (0x1D127, 0x1D128, Gcb::Extend),
     (0x1D165, 0x1D169, Gcb::Extend),
     (0x1D16D, 0x1D172, Gcb::Extend),
     (0x1D173, 0x1D17A, Gcb::Control),
@@ -1398,6 +1400,10 @@ const GCB_RANGES: &[(u32, u32, Gcb)] = &[
     (0x1D185, 0x1D18B, Gcb::Extend),
     (0x1D1AA, 0x1D1AD, Gcb::Extend),
     (0x1D242, 0x1D244, Gcb::Extend),
+    (0x1D250, 0x1D252, Gcb::Extend),
+    (0x1D25B, 0x1D25C, Gcb::Extend),
+    (0x1D25F, 0x1D25F, Gcb::Extend),
+    (0x1D280, 0x1D281, Gcb::Extend),
     (0x1DA00, 0x1DA36, Gcb::Extend),
     (0x1DA3B, 0x1DA6C, Gcb::Extend),
     (0x1DA75, 0x1DA75, Gcb::Extend),
@@ -1458,7 +1464,7 @@ pub fn gcb(ch: char) -> Gcb {
 /// Source: Unicode emoji-data.txt Extended_Pictographic property.
 #[must_use]
 pub fn is_extended_pictographic(u: u32) -> bool {
-    // 156 ranges from emoji-data.txt (Unicode 17.0.0)
+    // 156 ranges from emoji-data.txt (Unicode 18.0.0)
     matches!(u,
         0x00A9
         | 0x00AE
@@ -1558,7 +1564,7 @@ pub fn is_extended_pictographic(u: u32) -> bool {
         | 0x1F17E..=0x1F17F
         | 0x1F18E
         | 0x1F191..=0x1F19A
-        | 0x1F1AE..=0x1F1E5
+        | 0x1F1AF..=0x1F1E5
         | 0x1F201..=0x1F20F
         | 0x1F21A
         | 0x1F22F
@@ -1601,7 +1607,7 @@ pub fn is_extended_pictographic(u: u32) -> bool {
         | 0x1F6E9
         | 0x1F6EB..=0x1F6F0
         | 0x1F6F3..=0x1F6FF
-        | 0x1F7DA..=0x1F7FF
+        | 0x1F7DC..=0x1F7F0
         | 0x1F80C..=0x1F80F
         | 0x1F848..=0x1F84F
         | 0x1F85A..=0x1F85F
