@@ -1,117 +1,20 @@
-# Publishes a release when a tag such as v0.3.0 is pushed. Started by hand, it only builds and tests.
-#
-# No registry keys are stored for PyPI, crates.io, npm or the VS Code Marketplace: each one
-# trusts this repository, this file name (release.yml) and the environment "release", set up once
-# on its website. The PowerShell Gallery needs an API key in the secret PSGALLERY_API_KEY.
-# Give the environment "release" a required reviewer to approve every publish by hand.
-
+# Temporary, on the branch npm-check only: asks npm whether it accepts this repository. Publishes nothing.
 name: Release
-
-on:
-  push:
-    tags: ["v*"]
-  workflow_dispatch:
-
-concurrency:
-  group: release-${{ github.ref }}
-
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  build:
-    uses: ./.github/workflows/build.yml
-    with:
-      # A release must not wait for a free Mac. The same code is tested on Macs on every push to
-      # main, and check-published.yml tries the published packages on a Mac afterwards.
-      skip_mac_tests: true
-
-  pypi:
-    name: Publish to PyPI
-    needs: build
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: python-*
-          path: dist
-          merge-multiple: true
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          skip-existing: true
-
-  crates-io:
-    name: Publish to crates.io
-    needs: build
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: rust-lang/crates-io-auth-action@v1
-        id: auth
-      - run: cargo publish
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-
   npm:
-    name: Publish to npm
-    needs: build
-    if: github.event_name == 'push'
+    name: Ask npm
     runs-on: ubuntu-latest
     environment: release
     permissions:
       id-token: write
     steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-      - uses: actions/download-artifact@v4
-        with:
-          name: npm
-          path: pkg
-      - run: npm install -g npm@11 && npm publish ./pkg --access public
-
-  vscode:
-    name: Publish to the VS Code Marketplace
-    needs: build
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: actions/download-artifact@v4
-        with:
-          name: vscode
-      - run: npx --yes @vscode/vsce@4 publish --oidc --packagePath uniworld-vscode.vsix
-
-  powershell-gallery:
-    name: Publish to the PowerShell Gallery
-    needs: build
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    environment: release
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: powershell
-          path: module
-      - shell: pwsh
-        run: |
-          if (-not $env:PSGALLERY_API_KEY) { throw 'The secret PSGALLERY_API_KEY is not set.' }
-          Publish-Module -Path module/UniWorld -NuGetApiKey $env:PSGALLERY_API_KEY
-        env:
-          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+      - run: |
+          ID=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=npm:registry.npmjs.org" | jq -r .value)
+          echo "::add-mask::$ID"
+          echo "$ID" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{repository, workflow_ref, environment, event_name}' || true
+          curl -sS -X POST -o out.json -w 'HTTP %{http_code}\n' -H "Authorization: Bearer $ID" https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/uniworld
+          jq 'if type == "object" then del(.token) else "unexpected answer" end' out.json
+          rm -f out.json
