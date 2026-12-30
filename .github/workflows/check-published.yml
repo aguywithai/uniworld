@@ -49,6 +49,17 @@ jobs:
         shell: pwsh
         run: |
           Install-Module Pester -MinimumVersion 5.0 -Force -Scope CurrentUser
+          New-Item saved -ItemType Directory | Out-Null
           Save-Module UniWorld -RequiredVersion $env:VERSION -Repository PSGallery -Path saved
           Copy-Item extensions/powershell/Tests "saved/UniWorld/$env:VERSION/Tests" -Recurse
           Invoke-Pester -Path "saved/UniWorld/$env:VERSION/Tests" -CI
+      - name: crates.io
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        run: |
+          cargo new "$RUNNER_TEMP/crate" && cd "$RUNNER_TEMP/crate"
+          cargo add "uniworld@=$VERSION" && cargo build
+      - name: VS Code Marketplace
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        run: |
+          npx --yes @vscode/vsce@4 show aguywithai.uniworld --json > extension.json
+          jq -e --arg v "$VERSION" '.versions[0].version == $v' extension.json || { jq '[.versions[].version]' extension.json; exit 1; }
