@@ -2,7 +2,7 @@
 
 All notable changes to the UniWorld VS Code extension will be documented in this file.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-30
 
 ### Fixed
 - **Arabic and Hebrew arrow keys**: `uniworld.enableBidiVisualCursor` now follows the order VS Code draws the line in. Before, the cursor jumped on entering a right-to-left string, on lines with two such strings, and on lines starting with one.

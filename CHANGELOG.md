@@ -2,7 +2,7 @@
 
 All notable changes to UniWorld are documented in this file.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-30
 
 ### Changed
 
