@@ -21,6 +21,10 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+    with:
+      # A release must not wait for a free Mac. The same code is tested on Macs on every push to
+      # main, and check-published.yml tries the published packages on a Mac afterwards.
+      skip_mac_tests: true
 
   pypi:
     name: Publish to PyPI

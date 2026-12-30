@@ -1,0 +1,54 @@
+# Installs the published packages from their registries and tests them. Started by hand after a release.
+
+name: Check published packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to check, such as 0.3.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  check:
+    name: Published packages (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: PyPI
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pip install --only-binary uniworld "uniworld==$VERSION"
+          cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/bindings/python/tests"
+      - name: npm
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init -y > /dev/null && npm install "uniworld@$VERSION"
+          node -e "if (require('uniworld').display_width('你好') !== 4) process.exit(1)"
+      - name: PowerShell Gallery
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.0 -Force -Scope CurrentUser
+          Save-Module UniWorld -RequiredVersion $env:VERSION -Repository PSGallery -Path saved
+          Copy-Item extensions/powershell/Tests "saved/UniWorld/$env:VERSION/Tests" -Recurse
+          Invoke-Pester -Path "saved/UniWorld/$env:VERSION/Tests" -CI

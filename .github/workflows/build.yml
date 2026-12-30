@@ -1,5 +1,8 @@
 # Tests everything and builds every package. Publishes nothing.
 # Runs on main, on pull requests, by hand, and as the first half of release.yml.
+#
+# Everything for the Mac is built on Linux with zig, because GitHub's Mac machines are often fully
+# booked. The jobs that need a real Mac are in "mac-test", which release.yml leaves out.
 
 name: Build and test
 
@@ -8,6 +11,10 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+    inputs:
+      skip_mac_tests:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
@@ -55,7 +62,6 @@ jobs:
           - { name: alpine-arm64, os: ubuntu-24.04-arm, target: aarch64, manylinux: musllinux_1_2 }
           - { name: windows-x64, os: windows-latest, target: x64, test: true }
           - { name: windows-arm64, os: windows-11-arm, target: aarch64, test: true }
-          - { name: macos-universal, os: macos-latest, target: universal2-apple-darwin, test: true }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -76,6 +82,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: python-${{ matrix.name }}
+          path: dist
+          if-no-files-found: error
+
+  wheel-mac:
+    name: Python wheel (macos-universal)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: python3 -m venv "$HOME/zig" && "$HOME/zig/bin/pip" install maturin==1.17.3 ziglang==0.17.1 cargo-zigbuild==0.25.1 lief && echo "$HOME/zig/bin" >> "$GITHUB_PATH"
+      - run: maturin build --release --zig --target universal2-apple-darwin --out dist
+      - name: Signature, macOS version and links
+        run: python3 _development/scripts/check_mac_wheel.py dist/*.whl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-macos-universal
           path: dist
           if-no-files-found: error
 
@@ -192,9 +216,42 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: powershell
+          path: module
+      - name: Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.0 -Force -Scope CurrentUser
+          Copy-Item module/UniWorld/native extensions/powershell/native -Recurse
+          Invoke-Pester -Path extensions/powershell/Tests -CI
+
+  mac-test:
+    name: Mac tests (${{ matrix.os }})
+    if: ${{ !inputs.skip_mac_tests }}
+    needs: [wheel-mac, powershell]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-macos-universal
+          path: dist
+      - name: Install and test the wheel
+        run: |
+          python -m pip install pytest dist/*.whl
+          cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/bindings/python/tests"
       - uses: actions/download-artifact@v4
         with:
           name: powershell
