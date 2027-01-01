@@ -2,7 +2,7 @@
   "name": "uniworld",
   "displayName": "UniWorld - Unicode Text Tools",
   "description": "Correct Unicode text handling in VS Code: grapheme-aware cursor, display width, bidi visualization, normalization, and more. Powered by UniWorld (Rust/WASM).",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "aguywithai",
   "license": "MIT",
   "bugs": {

@@ -2,6 +2,15 @@
 
 All notable changes to UniWorld are documented in this file.
 
+## [0.3.1] - 2027-01-01
+
+Corrected descriptions only. The library behaves exactly as in 0.3.0.
+
+### Changed
+
+- The README says plainly that ICU and ICU4X cover the same algorithms and more, and when to choose them.
+- The VS Code page no longer says that the arrow keys split emoji. VS Code already steps over whole emoji; its backspace and its handling of Indic conjuncts are what differ.
+
 ## [0.3.0] - 2026-12-30
 
 ### Changed

@@ -2,6 +2,11 @@
 
 All notable changes to the UniWorld VS Code extension will be documented in this file.
 
+## [0.3.1] - 2027-01-01
+
+### Changed
+- Corrected descriptions only; the extension behaves as in 0.3.0. VS Code's arrow keys already step over whole emoji. Its backspace and its handling of Indic conjuncts are what differ.
+
 ## [0.3.0] - 2026-12-30
 
 ### Fixed

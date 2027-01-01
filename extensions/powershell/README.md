@@ -17,7 +17,7 @@ These are real problems in everyday PowerShell work, in any language:
 
 ## Installation
 
-### From PowerShell Gallery (when published)
+### From PowerShell Gallery
 
 ```powershell
 Install-Module -Name UniWorld -Scope CurrentUser
