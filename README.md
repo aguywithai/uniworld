@@ -10,17 +10,19 @@ UniWorld is an open-source library, a set of language bindings, and developer to
 
 ## The problem UniWorld solves
 
-Unicode text handling is one of the most pervasive unsolved problems in everyday software. It affects everyone:
+Much everyday software still handles Unicode text only in part. It affects everyone:
 
-**If you work in English or other Latin-script languages**, you've seen emoji split apart by your cursor, combining accents orphaned by backspace, and pasted text that looks identical but doesn't match because of invisible normalization differences. Your terminal miscounts column widths when it encounters fullwidth characters. Your truncation logic cuts strings in the middle of grapheme clusters. These are Unicode problems, and they happen constantly in English-language workflows.
+**If you work in English or other Latin-script languages**, you've seen emoji and combining accents taken apart by backspace, and pasted text that looks identical but doesn't match because of invisible normalization differences. Your terminal miscounts column widths when it encounters fullwidth characters. Your truncation logic cuts strings in the middle of grapheme clusters. These are Unicode problems, and they happen constantly in English-language workflows.
 
 **If you work with Arabic, Hebrew, or any right-to-left script**, correct bidirectional layout is essential and routinely broken. Numbers embedded in RTL paragraphs reorder incorrectly. Cursor movement goes the wrong direction. Mixed-direction text renders as gibberish.
 
-**If you work with Thai, Lao, Khmer, or Myanmar**, your text has no spaces between words. Line breaking requires dictionary-based segmentation that most tools simply don't have. Text wraps mid-word or not at all.
+**If you work with Thai, Lao, Khmer, or Myanmar**, your text has no spaces between words. Line breaking requires dictionary-based segmentation, which many tools don't have. Without it, text wraps mid-word or not at all.
 
-**If you work with CJK (Chinese, Japanese, Korean), Indic scripts (Devanagari, Bengali, Tamil), or emoji**, selection and editing break on complex characters. Cursors land inside ligatures, conjuncts, and ZWJ sequences. Column counts are wrong. Truncation corrupts display.
+**If you work with CJK (Chinese, Japanese, Korean), Indic scripts (Devanagari, Bengali, Tamil), or emoji**, selection and editing can break on complex characters. In some software the cursor lands inside conjuncts, backspace removes part of an emoji, column counts are wrong, and truncation corrupts display.
 
-The Unicode Consortium publishes the algorithms to handle all of this correctly. Most implementations address only one or two, partially, for a subset of scripts. UniWorld implements five core standards completely and makes them available everywhere.
+The Unicode Consortium publishes the algorithms to handle all of this correctly. UniWorld implements five core standards completely, in one small package that gives the same answers in Rust, Python, JavaScript, C, and Go, and in the VS Code and PowerShell tools.
+
+**UniWorld is not the only library that does this.** Unicode's own libraries, [ICU](https://icu.unicode.org/) and [ICU4X](https://github.com/unicode-org/icu4x), are free, cover this ground, and go much further, with sorting, dates, numbers, and language-specific rules. If you need those, or already use ICU, use ICU. UniWorld is for when you want the core text algorithms alone, with a simple install and ready-made tools.
 
 ## What UniWorld provides
 

@@ -10,8 +10,8 @@ the instructions in each section.
 
 **Setting**: Settings > UniWorld > Enable Grapheme Cursor
 **What it does**: Left/Right arrow keys move by grapheme cluster instead of
-by UTF-16 code unit. Prevents the cursor from landing inside multi-codepoint
-characters.
+by VS Code's own rules. VS Code already steps over whole emoji and combining
+accents; the difference shows in Indic conjuncts.
 
 ### Test 1a: Emoji ZWJ sequences
 
@@ -21,8 +21,7 @@ Family emoji: 👨‍👩‍👧‍👦 done
 Flag emoji: 🇦🇺 done
 Skin tone: 👋🏽 done
 
-**Without toggle**: cursor may take 7+ Right presses to cross the family emoji,
-landing on invisible ZWJ and variation selector characters in between.
+**Without toggle**: the same result in VS Code 1.151.1. Older versions may differ.
 
 **With toggle ON**: each Right press jumps over the entire emoji cluster in one
 step. Three Right presses from the start of the line should reach "done":
@@ -35,8 +34,7 @@ Place cursor before each word and press Right.
 Cafe with combining accent: cafe\u0301 (cafe + combining acute)
 Precomposed form: caf\u00e9
 
-**Without toggle**: in the combining form, cursor stops between "e" and the
-combining acute accent, which is not a meaningful position.
+**Without toggle**: the same result in VS Code 1.151.1. Older versions may differ.
 
 **With toggle ON**: cursor moves from "f" directly past the full "e + accent"
 cluster in one step. Both words take 4 Right presses to traverse.

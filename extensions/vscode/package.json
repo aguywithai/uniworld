@@ -110,7 +110,7 @@
         "uniworld.enableGraphemeCursor": {
           "type": "boolean",
           "default": true,
-          "description": "Replace Left/Right arrow keys with UniWorld grapheme-aware cursor movement. Prevents cursor from landing inside emoji ZWJ sequences, Indic conjuncts, and combining mark sequences."
+          "description": "Replace Left/Right arrow keys with UniWorld grapheme-aware cursor movement. Keeps the cursor from stopping inside Indic conjuncts and other multi-part characters."
         },
         "uniworld.enableGraphemeDelete": {
           "type": "boolean",

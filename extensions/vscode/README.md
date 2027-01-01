@@ -6,15 +6,15 @@ Correct Unicode text handling in your editor. Grapheme-aware cursor and delete, 
 
 ## The problems this extension solves
 
-These are problems every VS Code user encounters, whether working in English, Arabic, Chinese, or any other language:
+These can come up in any language, from English to Arabic to Chinese. How VS Code behaves was checked against the source of version 1.151.1:
 
-- **Emoji splitting**: Your cursor lands inside ZWJ sequences (family, skin-tone, flag emoji), splitting what should be a single character. Backspace removes only part of an emoji. *UniWorld treats each emoji as one grapheme cluster.*
-- **Combining mark orphaning**: Backspace after an accented character (French, German, Vietnamese, or any language with diacritics) removes just the accent and leaves the base character. *UniWorld deletes the full cluster: base + marks together.*
-- **Indic conjunct breaking**: Cursor movement in Devanagari, Bengali, Tamil, and other Indic scripts lands inside ligatures, breaking visual characters. *UniWorld respects conjunct boundaries.*
+- **Emoji splitting**: VS Code's arrow keys step over a whole emoji, but Backspace removes only part of a family or flag emoji. *UniWorld deletes the whole emoji in one keypress.*
+- **Combining mark orphaning**: When an accent is stored as a separate combining mark, Backspace removes just the accent and leaves the base character. Some people prefer that; to keep it, turn off `uniworld.enableGraphemeDelete`. *UniWorld deletes the full cluster: base + marks together.*
+- **Indic conjunct breaking**: The arrow keys stop inside conjuncts in Devanagari, Bengali, and similar scripts. *UniWorld respects conjunct boundaries.*
 - **CJK/emoji column miscount**: The status bar reports wrong column numbers for lines containing CJK ideographs or emoji, because it counts characters instead of display columns. *UniWorld shows true column width (CJK=2, emoji=2).*
 - **No normalization tools**: Pasted text may mix NFC and NFD invisibly, causing string comparisons to fail silently. *UniWorld provides NFC/NFD/NFKC/NFKD normalization commands.*
-- **No Unicode inspection**: When you encounter an unexpected character, there's no built-in way to see what codepoints you're looking at. *UniWorld shows codepoint, category, and display width on hover.*
-- **RTL cursor confusion**: In Arabic and Hebrew text, the Left arrow key moves the cursor visually to the right. *UniWorld's visual bidi cursor makes Left go left on screen.*
+- **No Unicode inspection**: VS Code highlights some invisible and lookalike characters, but it doesn't show the codepoints of every character. *UniWorld shows codepoint, category, and display width on hover.*
+- **RTL cursor confusion**: On a left-to-right line that contains Arabic or Hebrew, the Left arrow key moves the cursor visually to the right inside that text. *UniWorld's visual bidi cursor makes Left go left on screen.*
 - **Thai/Lao/Khmer/Myanmar line wrapping**: These scripts have no spaces between words, so the editor wraps at arbitrary positions. *UniWorld provides dictionary-based line break decorations.*
 
 ## Features
