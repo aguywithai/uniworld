@@ -67,8 +67,8 @@ Type or paste this emoji at end of a line, then press Backspace:
 
 Test: 👨‍👩‍👧‍👦
 
-**Without toggle**: Backspace removes one code point at a time -- you'd need
-7 presses and see broken partial emoji in between.
+**Without toggle**: Backspace removes one family member at a time -- you'd need
+4 presses and see smaller families in between.
 
 **With toggle ON**: single Backspace deletes the entire family emoji.
 
